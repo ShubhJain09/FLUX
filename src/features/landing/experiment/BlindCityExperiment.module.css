@@ -1,0 +1,32 @@
+/* FLUX Landing.dc.html lines 329–351 and 361. */
+.section {
+  position: relative;
+  background: var(--bg-0);
+  padding: var(--section-space) 0;
+  /* The prototype body has no line-height or size set; unstyled text inside the frame inherits these. */
+  font-size: 16px;
+  line-height: normal;
+}
+
+.frame {
+  margin-top: clamp(48px, 6vw, 80px);
+  border: 1px solid var(--line-frame-strong);
+  background: var(--surface);
+}
+
+.rail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line-rail);
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.synthetic { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.syntheticMark { width: 6px; height: 6px; background: var(--coral); }
+
+.body { display: flex; flex-wrap: wrap; }

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "tokyo",
+      "sources": [
+        {
+          "src": "test-tokyo.webm",
+          "type": "video/webm"
+        }
+      ],
+      "poster": "test-tokyo-poster.webp",
+      "durationMs": 3000,
+      "focus": {
+        "x": 0.66,
+        "y": 0.4
+      },
+      "credit": {
+        "title": "Synthetic test gradient (Tokyo) \u2014 NOT footage",
+        "author": "FLUX test fixtures (generated with ffmpeg)",
+        "licence": "Test fixture only; never ship",
+        "url": "https://example.invalid/flux-test-fixture"
+      }
+    },
+    {
+      "id": "singapore",
+      "sources": [
+        {
+          "src": "test-singapore.webm",
+          "type": "video/webm"
+        }
+      ],
+      "poster": "test-singapore-poster.webp",
+      "durationMs": 3000,
+      "focus": {
+        "x": 0.7,
+        "y": 0.4
+      },
+      "credit": {
+        "title": "Synthetic test gradient (Singapore) \u2014 NOT footage",
+        "author": "FLUX test fixtures (generated with ffmpeg)",
+        "licence": "Test fixture only; never ship",
+        "url": "https://example.invalid/flux-test-fixture"
+      }
+    },
+    {
+      "id": "mumbai",
+      "sources": [
+        {
+          "src": "test-mumbai.webm",
+          "type": "video/webm"
+        }
+      ],
+      "poster": "test-mumbai-poster.webp",
+      "durationMs": 3000,
+      "focus": {
+        "x": 0.6,
+        "y": 0.4
+      },
+      "credit": {
+        "title": "Synthetic test gradient (Mumbai) \u2014 NOT footage",
+        "author": "FLUX test fixtures (generated with ffmpeg)",
+        "licence": "Test fixture only; never ship",
+        "url": "https://example.invalid/flux-test-fixture"
+      }
+    },
+    {
+      "id": "expressway",
+      "sources": [
+        {
+          "src": "test-new-york.webm",
+          "type": "video/webm"
+        }
+      ],
+      "poster": "test-new-york-poster.webp",
+      "durationMs": 3000,
+      "focus": {
+        "x": 0.74,
+        "y": 0.4
+      },
+      "credit": {
+        "title": "Synthetic test gradient (Expressway) \u2014 NOT footage",
+        "author": "FLUX test fixtures (generated with ffmpeg)",
+        "licence": "Test fixture only; never ship",
+        "url": "https://example.invalid/flux-test-fixture"
+      }
+    }
+  ]
+}

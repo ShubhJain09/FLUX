@@ -1,0 +1,90 @@
+/* FLUX Landing.dc.html lines 538–561. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 32px;
+  padding: 16px 0 0;
+}
+
+.group { display: flex; align-items: center; gap: 6px; }
+.groupSensors { gap: 10px; }
+.groupJumps { flex-wrap: wrap; }
+
+.label {
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.labelSpaced { margin-right: 4px; }
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--line-tool);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.segment {
+  height: 38px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--type-small);
+  line-height: normal;
+  cursor: pointer;
+  transition: background var(--motion-hover), color var(--motion-hover);
+}
+.segment[aria-pressed='true'] { background: var(--ink-1); color: var(--bg-0); }
+.dot { width: 8px; height: 8px; }
+.dotGreen { background: var(--green); }
+.dotCoral { background: var(--coral); }
+
+.jump {
+  height: 38px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--line-tool);
+  border-radius: var(--radius-control);
+  font-size: var(--type-small);
+  line-height: normal;
+  cursor: pointer;
+}
+.jump:hover, .jump[aria-pressed='true'] { border-color: var(--ink-1); color: var(--ink-1); }
+
+.size {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--line-tool);
+  border-radius: var(--radius-control);
+  font: 400 12px / normal var(--font-mono);
+  cursor: pointer;
+}
+.size[aria-pressed='true'] { background: var(--ink-1); color: var(--bg-0); }
+
+.keyboard {
+  margin-left: auto;
+  height: 38px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px dashed rgb(244 240 235 / .28);
+  border-radius: var(--radius-control);
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: .06em;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.keyboard:focus { border-color: var(--ink-1); color: var(--ink-1); }
+
+@media (forced-colors: active) {
+  .segment[aria-pressed='true'], .size[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .dot { forced-color-adjust: none; }
+}

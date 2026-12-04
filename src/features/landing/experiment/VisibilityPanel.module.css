@@ -1,0 +1,76 @@
+/* FLUX Landing.dc.html lines 386–415. */
+.aside {
+  flex: 1 1 340px;
+  min-width: 0;
+  border-left: 1px solid var(--line-rail);
+  display: flex;
+  flex-direction: column;
+}
+.summary { padding: 24px 24px 22px; }
+.label {
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.countRow {
+  margin-top: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+.count { font-size: var(--type-count); font-variant-numeric: tabular-nums; transition: color var(--motion-fast); }
+.countUnit { font-size: var(--type-count-unit); color: var(--ink-3); }
+.bars {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(var(--bar-count), minmax(0, 1fr));
+  gap: 4px;
+}
+.bar { height: 6px; background: rgb(244 240 235 / .12); transition: background var(--motion-state); }
+.bar[data-tone='green'] { background: var(--green); }
+.bar[data-tone='blind'] { background: rgb(255 200 87 / .3); }
+.status {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 var(--type-status) / normal var(--font-display);
+  letter-spacing: -.02em;
+}
+.spinner { flex: none; width: 12px; font: 400 15px / normal var(--font-mono); color: var(--ink-1); }
+.explanation { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+
+.suggestion {
+  margin: 0 24px 22px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line-frame);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.suggestionLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+.suggestionIcon { width: 8px; height: 8px; border: 1.5px dashed var(--ink-1); }
+.suggestionText { font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.suggestionButton { align-self: flex-start; height: 44px; padding: 0 18px; font-size: 15px; }
+
+.actions {
+  margin-top: auto;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--line-rail);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

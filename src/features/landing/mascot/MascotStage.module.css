@@ -1,0 +1,68 @@
+/*
+ * Hero layer 2. The approved stage box (prototype: right clamp(16px,6vw,112px), bottom 104px, width
+ * clamp(240px,26vw,400px), 4:5) is the top-left 1/1.23 of this corner-anchored box: 0.23 × 26vw equals the 6vw
+ * right margin, so the character lands exactly where the prototype placed it.
+ * The parapet in the still is opaque and leaves the image only through its right and bottom edges, which this box pins to
+ * the screen edges; its other end is a finished corner inside the image. No mask: a fade would let footage show through.
+ */
+.stage {
+  --stage-extent: 1.23;
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--stage-extent) * clamp(240px, 26vw, 400px));
+  aspect-ratio: 4 / 5;
+  pointer-events: none;
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  transition: opacity 1.2s ease;
+}
+/* Scene change: the incoming look fades in above the outgoing one, which stays fully opaque until that fade ends (same
+   1.2 s as the footage). Fading both at once would leave the character and parapet translucent mid-transition. */
+.still[data-hidden] { z-index: 0; opacity: 0; transition: opacity 0s linear 1.2s; }
+/* When the 3D canvas takes over, the stills fade out under it. */
+.stage[data-ready] .still[data-hidden] { transition: opacity 1.2s ease; }
+
+/* The future 3D canvas occupies the approved stage area. */
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / var(--stage-extent));
+  z-index: 2;
+  aspect-ratio: 4 / 5;
+  opacity: 0;
+  transition: opacity var(--motion-fast) ease;
+}
+.canvas[data-visible] { opacity: 1; }
+
+.tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 2px 6px;
+  font: 400 var(--type-rail) / 1.5 var(--font-mono);
+  color: var(--ink-2);
+  background: rgb(11 11 13 / .72);
+  border: 1px solid var(--line-frame);
+}
+
+/* D-R5: on phones the compact still sits under the nav, never over the Menu button or the headline. */
+@media (width < 700px) {
+  /* The compact still is a tall frame: the character sits at the corner of the same rooftop parapet, whose coping leaves
+     through the right screen edge and whose wall drops behind the copy to the bottom of the hero. The character itself
+     occupies only the top of the box (clear of the headline); taller phones simply show more wall. */
+  .stage { right: 0; top: calc(var(--nav-compact-height) + 12px); bottom: 0; width: 88px; aspect-ratio: auto; }
+  .still { object-fit: cover; object-position: right top; }
+  .canvas { width: 100%; }
+}
+@media (width < 700px) and (height < 720px) {
+  .stage { display: none; }
+}

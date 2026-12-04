@@ -1,0 +1,7 @@
+/* Status colours (DESIGN_SYSTEM §2). Green, amber and coral encode solver status only. */
+.ink { color: var(--ink-1); }
+.ink2 { color: var(--ink-2); }
+.ink3 { color: var(--ink-3); }
+.green { color: var(--green); }
+.amber { color: var(--amber); }
+.coral { color: var(--coral); }

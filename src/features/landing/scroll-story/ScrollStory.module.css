@@ -1,0 +1,26 @@
+/*
+ * ScrollStory layout (DESIGN_SYSTEM §5.4). The sticky visual is itself a grid item with align-self:start,
+ * so its containing block is the whole story grid. That keeps it pinned for every stage in both the
+ * two-column layout and the single-column mobile layout (fixes AUDIT D-R1: the prototype's wrapper was
+ * exactly as tall as the panel, so on mobile the visual scrolled away).
+ */
+.grid {
+  display: grid;
+  grid-template-columns: var(--story-template);
+  gap: var(--story-gap);
+}
+.list { min-width: 0; display: flex; flex-direction: column; }
+.block { min-height: 62vh; display: flex; align-items: center; transition: opacity .25s linear; }
+.sticky {
+  position: sticky;
+  top: var(--story-sticky-top);
+  align-self: start;
+  z-index: 3;
+  min-width: 0;
+}
+
+@media (width < 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .block { min-height: 52vh; }
+  .sticky { order: -1; top: var(--nav-compact-height); padding-bottom: 12px; background: var(--story-background, var(--bg-0)); }
+}

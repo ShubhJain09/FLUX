@@ -1,0 +1,68 @@
+/* FLUX Landing.dc.html lines 418–470. */
+.disclosure { border-top: 1px solid var(--line-rail); }
+.toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.toggle:hover { background: rgb(244 240 235 / .03); }
+.toggleText { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; color: var(--ink-1); }
+.toggleHint {
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.icon { font: 400 16px / normal var(--font-mono); color: var(--ink-2); }
+
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  border-top: 1px solid var(--line-divider);
+}
+.panel[hidden] { display: none; }
+
+.heading {
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.equations {
+  padding: 20px 24px;
+  border-right: 1px solid var(--line-divider);
+  font: 400 13px / 1.9 var(--font-mono);
+}
+.equations .heading { margin-bottom: 6px; }
+.line { display: flex; justify-content: space-between; gap: 12px; }
+.lineText { white-space: pre; }
+.lineText[data-struck='true'] { text-decoration: line-through; }
+.lineTag { color: var(--ink-3); font-size: 11px; text-align: right; }
+
+.values { border-right: 1px solid var(--line-divider); }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.caption {
+  text-align: left;
+  padding: 20px 24px 8px;
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.table tr { border-top: 1px solid rgb(244 240 235 / .07); }
+.roadId { text-align: left; padding: 7px 0 7px 24px; font-family: var(--font-mono); font-weight: 500; color: var(--ink-1); width: 56px; }
+.corridor { padding: 7px 8px; color: var(--ink-3); }
+.value { padding: 7px 8px; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.statusWord { padding: 7px 24px 7px 8px; text-align: right; font-size: 12px; }
+
+.why { padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; }
+.whyText { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.mathStatus { margin: 0; font: 400 13px / 1.6 var(--font-mono); }

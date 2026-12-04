@@ -1,0 +1,226 @@
+/* Values are copied from the approved prototype (FLUX Landing.dc.html, lines 72–154) and DESIGN_SYSTEM §5.3. */
+
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 680px;
+  max-height: 1200px;
+  overflow: hidden;
+  background: var(--bg-0);
+  isolation: isolate;
+}
+
+/* ---------- layer 0: media ---------- */
+.media { position: absolute; inset: 0; z-index: 0; }
+
+.scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+  /* Scene poster (or the night-city still) with the scene's grade tint softly over it. No opaque base colour:
+     an incoming scene whose imagery is still loading stays transparent, so the outgoing scene shows through
+     instead of a dark flash. The section's own background sits underneath everything. */
+  background:
+    radial-gradient(ellipse 60% 55% at 64% 42%, color-mix(in oklch, var(--scene-tint) 35%, transparent) 0%, rgb(11 11 13 / 0) 70%),
+    var(--scene-poster) center / cover no-repeat;
+}
+.scene[data-role='active'], .scene[data-role='previous'] { opacity: 1; }
+.scene[data-role='previous'] { z-index: 0; }
+.scene[data-role='active'] { z-index: 1; }
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-fast) ease;
+}
+.scene[data-status='ready'] .video { opacity: 1; }
+
+
+/* ---------- layer 1: scrim (keep regardless of footage) ---------- */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(11 11 13 / .88) 0%, rgb(11 11 13 / .55) 38%, rgb(11 11 13 / 0) 68%),
+    linear-gradient(0deg, rgb(11 11 13 / .95) 0%, rgb(11 11 13 / 0) 34%),
+    linear-gradient(180deg, rgb(11 11 13 / .7) 0%, rgb(11 11 13 / 0) 18%);
+}
+
+/* ---------- layer 3: content ---------- */
+.content { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.contentInner {
+  max-width: var(--container-max);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--gutter) clamp(132px, 17vh, 180px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.copy { pointer-events: auto; max-width: 880px; }
+
+.eyebrow {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 400 var(--type-kicker) / normal var(--font-mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.eyebrowRule { flex: none; width: 48px; height: 1px; background: rgb(244 240 235 / .35); }
+
+.headline {
+  margin: 26px 0 0;
+  font: 600 var(--type-hero) / var(--leading-hero) var(--font-display);
+  letter-spacing: var(--tracking-hero);
+  color: var(--ink-1);
+}
+
+/* "unseen": partially observed. Static scan-line fill, exactly as approved (DESIGN_SYSTEM §1.3). */
+.unseen {
+  background: repeating-linear-gradient(180deg, var(--ink-1) 0 3px, rgb(244 240 235 / .3) 3px 6px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.lede {
+  margin: 30px 0 0;
+  max-width: 30ch;
+  font-size: var(--type-hero-lede);
+  line-height: 1.45;
+  color: var(--ink-lede);
+  text-wrap: pretty;
+}
+
+.actions { margin-top: 38px; display: flex; flex-wrap: wrap; gap: 12px; }
+.primary, .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  font: 600 var(--type-control) / 1 var(--font-sans);
+  letter-spacing: -.01em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary {
+  padding: 0 24px;
+  background: var(--ink-1);
+  color: var(--bg-0);
+  transition: background var(--motion-hover);
+}
+.primary:hover { background: var(--white); }
+.secondary {
+  padding: 0 22px;
+  font-weight: 500;
+  color: var(--ink-1);
+  background: rgb(11 11 13 / .2);
+  border: 1px solid rgb(244 240 235 / .34);
+  transition: border-color var(--motion-hover), background var(--motion-hover);
+}
+.secondary:hover { border-color: var(--ink-1); background: rgb(244 240 235 / .06); }
+.secondary svg { fill: var(--ink-1); }
+
+/* ---------- layer 4: controls ---------- */
+.controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; }
+.controlsInner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 28px;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(16px, 3vw, 40px);
+}
+
+.playButton {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgb(244 240 235 / .34);
+  background: rgb(11 11 13 / .3);
+  cursor: pointer;
+  transition: border-color var(--motion-hover);
+}
+.playButton:hover { border-color: var(--ink-1); }
+.playButton svg { fill: var(--ink-1); }
+
+.scenes {
+  flex: 1 1 auto;
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 20px);
+}
+.sceneButton {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color .3s;
+}
+.sceneButton:hover, .sceneButton[aria-pressed='true'] { color: var(--ink-1); }
+.sceneLabel { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 var(--type-small) / normal var(--font-sans); }
+.sceneIndex { font: 400 var(--type-rail) / 1 var(--font-mono); opacity: .8; }
+.track { position: relative; display: block; width: 100%; height: 1px; overflow: hidden; background: rgb(244 240 235 / .2); }
+.fill { position: absolute; inset: 0; background: var(--ink-1); transform-origin: left; transform: scaleX(0); }
+
+.scroll {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+  font: 400 var(--type-rail) / 1 var(--font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-2);
+}
+.scroll:hover { color: var(--ink-1); }
+.scrollLine { position: relative; width: 1px; height: 40px; overflow: hidden; background: rgb(244 240 235 / .18); }
+.scrollLine span { position: absolute; inset: 0; background: var(--ink-1); animation: hero-scroll var(--motion-scroll) var(--ease-scroll) infinite; }
+
+@keyframes hero-scroll {
+  0% { transform: scaleY(0); transform-origin: top; }
+  45% { transform: scaleY(1); transform-origin: top; }
+  55% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* The scroll affordance is a wide-screen element in the approved design. */
+@media (width < 900px) {
+  .scroll { display: none; }
+}
+
+/* D-R5: four columns truncate city names on phones; a 2 × 2 grid keeps every label whole. */
+@media (width <= 600px) {
+  .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4px; }
+}
+
+@media (forced-colors: active) {
+  .unseen { background: none; color: CanvasText; -webkit-text-fill-color: CanvasText; }
+  .playButton svg, .secondary svg { fill: ButtonText; }
+  .fill { background: Highlight; }
+}

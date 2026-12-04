@@ -1,0 +1,76 @@
+/* Approved Foundations section (FLUX Landing.dc.html lines 566–629, DESIGN_SYSTEM §5.9). */
+.section { position: relative; background: var(--bg-0); padding: var(--section-space) 0; }
+
+.principles { margin: clamp(48px, 6vw, 88px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-frame-strong); }
+.principle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  align-items: baseline;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line-rail);
+}
+.principleNumber { flex: 0 0 40px; font: 400 var(--type-kicker) / normal var(--font-mono); color: var(--ink-3); }
+.term { flex: 1 1 220px; font: 600 var(--type-principle) / normal var(--font-display); letter-spacing: -.025em; }
+.body { flex: 2 1 360px; font-size: var(--type-body); line-height: var(--leading-body); color: var(--ink-2); text-wrap: pretty; }
+.formula { flex: 1 1 200px; font: 400 15px / normal var(--font-mono); color: var(--ink-1); text-align: right; white-space: nowrap; }
+
+.matrixBlock { margin-top: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; gap: clamp(32px, 5vw, 80px); align-items: center; }
+.matrixCopy { flex: 1 1 320px; min-width: 0; max-width: 440px; }
+.label { margin: 0; font: 400 var(--type-rail) / normal var(--font-mono); letter-spacing: var(--tracking-rail); text-transform: uppercase; color: var(--ink-3); }
+.matrixLede { margin: 14px 0 0; font-size: var(--type-section-lede); line-height: var(--leading-body); color: var(--ink-2); text-wrap: pretty; }
+.caption { margin: 20px 0 0; min-height: 48px; font: 400 var(--type-small) / 1.6 var(--font-mono); color: var(--ink-1); }
+
+.matrixScroll { flex: 1.4 1 460px; min-width: 0; overflow-x: auto; }
+.matrix { margin: 0 auto; border-collapse: collapse; font: 400 15px / normal var(--font-mono); }
+.corner { width: 52px; }
+.matrix th { padding: 0; font-weight: 400; }
+.columnHead, .rowHead {
+  border: 0;
+  background: transparent;
+  font: 400 var(--type-equation) / normal var(--font-mono);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.columnHead { width: 56px; height: 44px; border-bottom: 1px solid rgb(244 240 235 / .2); }
+.rowHead { width: 52px; height: 48px; text-align: left; }
+.columnHead[data-on], .rowHead[data-on] { color: var(--ink-1); }
+.boundaryHead {
+  width: 72px;
+  font-size: var(--type-equation);
+  color: var(--ink-3);
+  border-bottom: 1px solid rgb(244 240 235 / .2);
+  border-left: 1px solid rgb(244 240 235 / .2);
+}
+.cell { width: 56px; height: 48px; text-align: center; color: var(--ink-1); transition: background .2s, color .2s; }
+.cell[data-zero] { color: rgb(244 240 235 / .28); }
+.cell[data-on] { background: rgb(244 240 235 / .06); }
+.cell[data-on]:not([data-zero]) { color: var(--green); }
+.boundary { padding-right: 4px; text-align: right; color: var(--ink-3); border-left: 1px solid rgb(244 240 235 / .2); }
+.boundary[data-on] { color: var(--ink-1); }
+
+.legend {
+  margin-top: clamp(56px, 7vw, 104px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  border-top: 1px solid var(--line-frame-strong);
+}
+.legend > div { padding: 28px 32px 8px 0; }
+.legendLabel {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+}
+.legendLabel[data-tone='green'] { color: var(--green); }
+.legendLabel[data-tone='amber'] { color: var(--amber); }
+.legendLabel[data-tone='coral'] { color: var(--coral); }
+.legendBody { margin: 14px 0 0; font-size: var(--type-body); line-height: var(--leading-body); color: var(--ink-2); text-wrap: pretty; }
+.keyCalculated { width: 8px; height: 8px; background: var(--green); }
+.keyUnknown { width: 14px; height: 0; border-top: 2px dashed var(--amber); }
+.keyConflict { width: 8px; height: 8px; border: 1.5px solid var(--coral); }
+
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

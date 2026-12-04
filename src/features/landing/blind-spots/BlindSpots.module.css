@@ -1,0 +1,72 @@
+/* Approved Blind Spots section (FLUX Landing.dc.html lines 157–211, DESIGN_SYSTEM §5.4–5.5). */
+.section {
+  position: relative;
+  background: var(--bg-0);
+  padding: clamp(96px, 13vw, 184px) 0 clamp(64px, 8vw, 120px);
+}
+
+.story {
+  --story-template: minmax(0, 5fr) minmax(0, 7fr);
+  --story-gap: clamp(32px, 5vw, 88px);
+  --story-sticky-top: max(104px, calc(50vh - 250px));
+  --story-background: var(--bg-0);
+  margin: clamp(24px, 4vw, 56px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.story ol { margin: 0; padding: 0; list-style: none; }
+
+.stage {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 16px;
+  padding: 22px 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line-frame-strong);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.stageNumber { padding-top: 7px; font: 400 var(--type-kicker) / normal var(--font-mono); color: var(--ink-3); }
+.stageCopy { display: flex; flex-direction: column; gap: 8px; }
+.stageTitle { font: 600 var(--type-blind-spots) / normal var(--font-display); letter-spacing: -.03em; color: var(--ink-1); }
+.stageBody { max-width: 40ch; font-size: var(--type-body); line-height: var(--leading-body); color: var(--ink-2); }
+
+.sticky { background: var(--bg-0); }
+.frame { position: relative; margin: 0; border: 1px solid var(--line-frame); background: var(--surface); }
+.rail {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line-divider);
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.diagram { display: block; width: 100%; height: auto; }
+.edge { stroke-linecap: round; transition: stroke .6s, opacity .6s, stroke-width .6s; }
+.node { fill: var(--surface); stroke: var(--ink-1); stroke-width: 1.5; transition: opacity .6s, r .6s; }
+.sensor { fill: var(--green); transition: opacity .6s; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line-divider);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.legend > span { display: flex; align-items: center; gap: 8px; transition: opacity .5s; }
+.keyMeasured { width: 10px; height: 10px; background: var(--green); }
+.keyJunction { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink-1); }
+.keyDerivable { width: 18px; height: 2px; background: var(--green); opacity: .6; }
+.keyUnknown { width: 18px; height: 0; border-top: 2px dashed var(--amber); }
+
+.progress { margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.progress span { height: 2px; background: var(--line-frame-strong); transition: background .4s; }
+.progress span[data-reached] { background: var(--ink-1); }

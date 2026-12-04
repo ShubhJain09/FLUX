@@ -1,0 +1,58 @@
+/* Movement stage list (FLUX Landing.dc.html lines 224–235; DESIGN_SYSTEM §5.4). */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * AUDIT D-R3: trailing space so the sticky panel stays fully pinned while stage 4 is centred.
+ * When the last block (62vh) is centred its bottom is at 50vh + 31vh; the panel bottom is at
+ * sticky top + panel height. The grid must reach at least that far, or sticky starts releasing.
+ */
+@media (width >= 900px) {
+  .list { padding-bottom: max(0px, calc(max(84px, 50vh - 350px) + min(720px, 100vh - 112px) - 50vh - 31vh)); }
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 0 22px 24px;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--line-frame-strong);
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink-1);
+  line-height: normal;
+}
+
+.indicator {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink-1);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--motion-state) var(--ease-out);
+}
+.stage[aria-current='step'] .indicator { transform: scaleY(1); }
+
+.heading { display: flex; align-items: baseline; gap: 14px; }
+.number { font: 400 12px / normal var(--font-mono); color: var(--ink-3); }
+.title {
+  font: 600 var(--type-stage) / normal var(--font-display);
+  letter-spacing: var(--tracking-stage);
+  color: var(--ink-1);
+}
+.body {
+  max-width: 36ch;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  color: var(--ink-2);
+}

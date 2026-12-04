@@ -1,0 +1,66 @@
+.section {
+  position: relative;
+  background: var(--bg-0);
+  padding: var(--section-space) 0 clamp(72px, 8vw, 120px);
+  border-top: 1px solid var(--line-divider);
+}
+.row { display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-end; justify-content: space-between; }
+.title {
+  margin: 0;
+  flex: 1 1 640px;
+  max-width: 1080px;
+  font: 600 var(--type-cta) / var(--leading-cta) var(--font-display);
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+}
+.aside { flex: 0 1 380px; display: flex; flex-direction: column; gap: 24px; }
+.lede { margin: 0; font-size: var(--type-section-lede); line-height: var(--leading-body); color: var(--ink-2); text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.primary, .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  font: 600 var(--type-control) / 1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary { padding: 0 24px; border: 0; background: var(--ink-1); color: var(--bg-0); transition: background var(--motion-hover); }
+.primary:hover { background: var(--white); }
+.secondary { padding: 0 20px; font-weight: 500; color: var(--ink-1); border: 1px solid rgb(244 240 235 / .3); transition: border-color var(--motion-hover); }
+.secondary:hover { border-color: var(--ink-1); }
+
+.preview {
+  position: relative;
+  margin-top: clamp(56px, 7vw, 96px);
+  aspect-ratio: 16 / 8;
+  min-height: 280px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  border: 1px solid var(--line-frame-strong);
+  background: repeating-linear-gradient(135deg, rgb(244 240 235 / .03) 0 1px, rgb(0 0 0 / 0) 1px 13px), var(--surface);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-decoration: none;
+}
+.previewImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.previewCaption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 10px 16px;
+  background: rgb(11 11 13 / .88);
+  border-top: 1px solid var(--line-frame-strong);
+  border-right: 1px solid var(--line-frame-strong);
+}
+.previewTitle { font-size: var(--type-rail); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.previewMeta { font-size: var(--type-kicker); color: var(--ink-3); }

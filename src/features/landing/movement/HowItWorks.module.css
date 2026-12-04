@@ -1,0 +1,15 @@
+/* Movement section shell (FLUX Landing.dc.html lines 214–222). */
+.section {
+  position: relative;
+  background: var(--bg-1);
+  padding: var(--section-space) 0 var(--story-bottom);
+  border-top: 1px solid var(--line-section);
+}
+
+.story {
+  --story-template: minmax(0, 4fr) minmax(0, 8fr);
+  --story-gap: clamp(32px, 4vw, 64px);
+  --story-sticky-top: max(84px, calc(50vh - 350px));
+  --story-background: var(--bg-1);
+  margin-top: clamp(24px, 4vw, 56px);
+}

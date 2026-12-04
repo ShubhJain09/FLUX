@@ -1,0 +1,104 @@
+/* Approved SiteNav (FLUX Landing.dc.html lines 41–68, DESIGN_SYSTEM §5.1). */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--nav-height);
+  background: rgb(11 11 13 / 0);
+  border-bottom: 1px solid rgb(244 240 235 / 0);
+  transition: background var(--motion-nav) ease, border-color var(--motion-nav) ease, height var(--motion-nav) ease;
+}
+.header[data-solid] {
+  height: var(--nav-compact-height);
+  background: rgb(11 11 13 / .96);
+  border-bottom-color: var(--line-rail);
+}
+
+.inner {
+  max-width: var(--container-max);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+.home { display: flex; color: var(--ink-1); }
+
+.links { margin-left: auto; display: flex; align-items: center; gap: 36px; }
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font: 500 var(--type-nav) / normal var(--font-sans);
+  letter-spacing: -.005em;
+  text-decoration: none;
+  color: var(--ink-2);
+  transition: color var(--motion-hover);
+}
+.link:hover, .link[aria-current] { color: var(--ink-1); }
+/* Over live footage (nav still transparent), a soft shadow keeps links legible in front of bright signage.
+   It is invisible over dark frames and disappears once the nav turns solid. */
+.header:not([data-solid]) .link, .header:not([data-solid]) .home { text-shadow: 0 1px 10px rgb(11 11 13 / .85), 0 0 2px rgb(11 11 13 / .6); }
+.header:not([data-solid]) .home svg { filter: drop-shadow(0 1px 6px rgb(11 11 13 / .7)); }
+.dot { width: 5px; height: 5px; background: var(--coral); opacity: 0; transition: opacity .3s; }
+.link[aria-current] .dot { opacity: 1; }
+
+.cta, .menuCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--radius-control);
+  background: var(--ink-1);
+  color: var(--bg-0);
+  font-weight: 600;
+  letter-spacing: -.005em;
+  text-decoration: none;
+  transition: background var(--motion-hover);
+}
+.cta { flex: none; height: 40px; padding: 0 16px; font-size: var(--type-small); }
+.cta:hover, .menuCta:hover { background: var(--white); }
+
+.menuButton {
+  margin-left: auto;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgb(244 240 235 / .28);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink-1);
+  font: 400 var(--type-kicker) / 1 var(--font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.menu {
+  position: fixed;
+  top: var(--nav-compact-height);
+  left: 0;
+  right: 0;
+  z-index: 49;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px var(--gutter) 28px;
+  background: var(--bg-0);
+  border-bottom: 1px solid var(--line-frame);
+}
+.menuLink {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-divider);
+  font: 600 var(--type-menu) / 1.2 var(--font-display);
+  letter-spacing: -.03em;
+  text-decoration: none;
+  color: var(--ink-1);
+}
+.menuCta { margin-top: 20px; height: 52px; font-size: var(--type-control); }
+
+@media (forced-colors: active) {
+  .header[data-solid] { border-bottom-color: CanvasText; }
+  .dot { background: Highlight; }
+}

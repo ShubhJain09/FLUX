@@ -1,0 +1,29 @@
+/* Experiment buttons (FLUX Landing.dc.html lines 405, 412–413, 400; DESIGN_SYSTEM §5.2 panel actions). */
+.primary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--ink-1);
+  color: var(--bg-0);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.primary:hover { background: var(--white); }
+
+.outline {
+  height: 40px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid rgb(244 240 235 / .24);
+  border-radius: var(--radius-control);
+  color: var(--ink-1);
+  font-size: 14px;
+  cursor: pointer;
+}
+.outline:hover { border-color: var(--ink-1); }

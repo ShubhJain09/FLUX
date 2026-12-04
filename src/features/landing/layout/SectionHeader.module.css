@@ -1,0 +1,43 @@
+/* Prototype section openings (e.g. FLUX Landing.dc.html lines 159–163). */
+.kicker {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font: 400 var(--type-kicker) / normal var(--font-mono);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.number { color: var(--ink-1); }
+.rule { width: 40px; height: 1px; background: rgb(244 240 235 / .25); }
+
+.row {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 64px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.title {
+  margin: 0;
+  font: 600 var(--type-section) / var(--leading-section) var(--font-display);
+  letter-spacing: var(--tracking-section);
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+.lede {
+  margin: 0;
+  font-size: var(--type-section-lede);
+  line-height: var(--leading-body);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Shared container used by every story section. */
+:global(.flux-container) {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}

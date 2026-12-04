@@ -1,0 +1,209 @@
+/* CSS-3D scene of the approved Movement stage (FLUX Landing.dc.html lines 240–310; MOTION_SPEC §4). */
+.scene {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  width: 800px;
+  height: 420px;
+  margin: -210px 0 0 -400px;
+  transform-style: preserve-3d;
+  transition: transform var(--motion-camera) var(--ease-out);
+  /* The prototype's scene inherits normal line height; label and card boxes depend on it. */
+  line-height: normal;
+}
+
+/* Foundation plate: 40-unit grid with extruded edges. */
+.plate {
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  width: 880px;
+  height: 500px;
+  transform-style: preserve-3d;
+  background:
+    linear-gradient(rgb(244 240 235 / .035) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgb(244 240 235 / .035) 1px, transparent 1px) 0 0 / 40px 40px,
+    #141418;
+  border: 1px solid var(--line-frame);
+}
+.plateFront, .plateBack { position: absolute; left: 0; width: 100%; height: 20px; background: var(--surface); }
+.plateFront { top: 100%; border: 1px solid var(--line-divider); transform-origin: top; transform: rotateX(-90deg); }
+.plateBack { bottom: 100%; transform-origin: bottom; transform: rotateX(90deg); }
+.plateRight, .plateLeft { position: absolute; top: 0; width: 20px; height: 100%; background: #101013; border: 1px solid var(--line-section); }
+.plateRight { left: 100%; transform-origin: left; transform: rotateY(90deg); }
+.plateLeft { right: 100%; transform-origin: right; transform: rotateY(-90deg); }
+
+/* Roads */
+.roads, .hits {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 800px;
+  height: 420px;
+  overflow: visible;
+}
+.roads { transform: translateZ(1px); }
+.roads path { fill: none; stroke-linecap: round; }
+.stubs { stroke: #222228; stroke-width: 24; transition: opacity 1s; }
+.bed {
+  stroke: #222228;
+  stroke-width: 24;
+  stroke-dasharray: 1 1.01;
+  transition: stroke-dashoffset var(--motion-build) var(--ease-out);
+}
+.line { transition: stroke var(--motion-slow), opacity var(--motion-slow), stroke-width var(--motion-slow); }
+.dots {
+  stroke: var(--ink-1);
+  stroke-width: 4;
+  stroke-dasharray: .01 18;
+  animation: flux-stage-dots 2s linear infinite;
+  transition: opacity var(--motion-slow);
+}
+@keyframes flux-stage-dots { to { stroke-dashoffset: -36.02; } }
+
+/* Zero-size anchors placed at scene coordinates. */
+.anchor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* Junction pillars: four walls and a lid that rise from 2 to 26 units (40 when related in Inspect). */
+.pillarFace, .pillarSide, .pillarTop { position: absolute; border: 1px solid var(--line-frame-strong); }
+.pillarFace {
+  left: -12px;
+  width: 24px;
+  height: var(--pillar-height);
+  background: #1d1d22;
+  transform-origin: top;
+  transform: rotateX(90deg);
+  transition: height .9s var(--ease-out);
+}
+.pillarFront { top: 12px; }
+.pillarBack { top: -12px; }
+.pillarSide {
+  top: -12px;
+  width: var(--pillar-height);
+  height: 24px;
+  background: var(--bg-2);
+  transform-origin: left;
+  transform: rotateY(-90deg);
+  transition: width .9s var(--ease-out);
+}
+.pillarLeft { left: -12px; }
+.pillarRight { left: 12px; }
+.pillarTop {
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  background: #26262c;
+  border-color: rgb(244 240 235 / .3);
+  transform: translateZ(var(--pillar-height));
+  transition: transform .9s var(--ease-out), background var(--motion-fast), border-color var(--motion-fast);
+}
+[data-related] > .pillarTop { background: #3a3a42; border-color: var(--ink-1); }
+
+/* Sensors: a 44-unit post with an 18-unit head. */
+.sensor { transition: opacity var(--motion-state); }
+.sensor[data-state='hidden'] { opacity: 0; }
+.sensorRingLayer { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; transform: translateZ(2px); }
+.sensorRing {
+  display: none;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid var(--ink-1);
+  animation: flux-stage-pulse var(--motion-pulse) ease-out infinite;
+}
+.sensor[data-state='recording'] .sensorRing { display: block; }
+@keyframes flux-stage-pulse {
+  0% { transform: scale(.6); opacity: .9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.sensorPost {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 44px;
+  background: var(--green);
+  transform-origin: top;
+  transform: rotateX(90deg);
+}
+.sensorHead {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  background: rgb(244 240 235 / .08);
+  border: 1.5px solid var(--ink-1);
+  transform: translateZ(44px);
+  transition: background var(--motion-fast), border-color var(--motion-fast);
+}
+.sensor[data-state='online'] .sensorHead { background: var(--green); border-color: var(--green); }
+.sensor[data-state='offline'] .sensorPost { background: var(--coral); }
+.sensor[data-state='offline'] .sensorHead { background: var(--bg-0); border-color: var(--coral); }
+.sensor[data-state='recording'] .sensorPost { background: var(--ink-2); }
+.sensor[data-state='recording'] .sensorHead { border-style: dashed; }
+
+/* Billboards counter-rotate with the camera so they always face the viewer. */
+.billboard { transition: opacity var(--motion-state), transform var(--motion-camera) var(--ease-out); }
+.label {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 400 12px / normal var(--font-mono);
+  background: rgb(11 11 13 / .88);
+  border: 1px solid var(--line-frame-strong);
+  padding: 3px 7px;
+}
+/* Flag the suggested sensor from its post, right of the head, so it clears the road label below (AUDIT D-C4). */
+.callout { transform: translateX(-14px); }
+
+.leader {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 64px;
+  background: var(--ink-1);
+  transform-origin: top;
+  transform: rotateX(90deg);
+}
+.cardBillboard { left: 0; top: 0; transition: transform var(--motion-camera) var(--ease-out); }
+.card {
+  position: absolute;
+  left: 12px;
+  bottom: 0;
+  width: 230px;
+  padding: 12px 14px;
+  background: var(--bg-0);
+  border: 1px solid rgb(244 240 235 / .5);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cardKicker {
+  /* 11 px instead of the prototype's 10 px (AUDIT D-A7). Slightly tighter tracking keeps the approved single line in 230 px. */
+  font: 400 var(--type-rail) / normal var(--font-mono);
+  letter-spacing: .08em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.cardTitle { font: 600 15px / normal var(--font-sans); color: var(--ink-1); }
+.cardBody { font: 400 13px / var(--leading-small) var(--font-sans); color: var(--ink-2); }
+.cardValue { font: 400 var(--type-equation) / normal var(--font-mono); }
+
+/* Transparent 30-unit hit strokes, above everything else in the scene. */
+.hits { transform: translateZ(3px); }
+.hit { fill: none; stroke: transparent; stroke-width: 30; pointer-events: stroke; cursor: pointer; }
+
+@media (forced-colors: active) {
+  .line { stroke: CanvasText !important; }
+}
