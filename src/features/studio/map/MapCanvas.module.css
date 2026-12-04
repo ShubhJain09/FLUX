@@ -1,0 +1,34 @@
+.root {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-0);
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+}
+
+/* Radial fade of the district edge into the canvas background (handoff §6.1 fog vignette). */
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 42% 52%, transparent 55%, rgb(11 11 13 / .55) 85%, rgb(11 11 13 / .85) 100%);
+}
+
+/* MapLibre attribution, re-skinned to graphite. */
+.root :global(.maplibregl-ctrl-attrib) {
+  background: rgb(14 14 17 / .86);
+  color: var(--ink-3);
+  font: 400 10px / 1.4 var(--font-sans);
+}
+
+.root :global(.maplibregl-ctrl-attrib a) { color: var(--ink-2); }
+.root :global(.maplibregl-ctrl-attrib-button) { filter: invert(.8); }
+.root :global(.maplibregl-ctrl-attrib.maplibregl-compact-show) { padding-right: 28px; }
+
+/* Attribution must stay visible (OpenFreeMap / OpenMapTiles / OSM licences): above the scrims,
+   stacked over the camera controls in the bottom-right corner. */
+.root :global(.maplibregl-ctrl-bottom-right) { z-index: 13; bottom: 52px; right: 8px; }

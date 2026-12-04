@@ -1,0 +1,243 @@
+.root {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-0);
+}
+
+.root {
+  /* Floating chrome the network must clear: title and ledger on the left, context panel on the right. */
+  --clear-left: 332px;
+  --clear-right: 384px;
+  --clear-top: 72px;
+  --clear-bottom: 24px;
+}
+
+.svg {
+  position: absolute;
+  top: var(--clear-top);
+  right: var(--clear-right);
+  bottom: var(--clear-bottom);
+  left: var(--clear-left);
+  display: block;
+  width: calc(100% - var(--clear-left) - var(--clear-right));
+  height: calc(100% - var(--clear-top) - var(--clear-bottom));
+  overflow: visible;
+  user-select: none;
+  touch-action: none;
+}
+
+@media (max-width: 1100px) {
+  .root { --clear-left: 24px; --clear-right: 24px; }
+}
+
+.root[data-tool='add-junction'] .svg { cursor: crosshair; }
+
+.gridLine {
+  fill: none;
+  stroke: rgb(244 240 235 / .045);
+  stroke-width: 1;
+}
+
+/* Roads ------------------------------------------------------------------------------------- */
+
+.road {
+  --tone: var(--ink-3);
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--motion-hover) var(--ease-out);
+}
+
+/* --tone is set per road from LOOK_STYLE (state/look.ts), the same source as the map and ledger. */
+
+.road[data-emphasis='dim'] { opacity: .22; }
+
+.road path,
+.road circle { vector-effect: none; }
+
+.roadHit { fill: none; stroke: transparent; stroke-width: 30; }
+
+.roadOutline { fill: none; stroke: var(--ink-1); stroke-width: 22; stroke-linecap: round; }
+
+.roadCasing { fill: none; stroke: var(--bg-0); stroke-width: 17; stroke-linecap: round; }
+
+.roadRibbon { fill: none; stroke: var(--tone); stroke-width: 11; stroke-linecap: butt; }
+
+/* Inferred / forced: same hue, visibly lighter body plus a thin bright centre line. */
+.road[data-status='inferred'] .roadRibbon,
+.road[data-status='forced'] .roadRibbon { stroke-opacity: .32; }
+.roadCentre { fill: none; stroke: var(--tone); stroke-width: 2; stroke-dasharray: 16 8; }
+
+.road[data-status='unresolved'] .roadRibbon { stroke-width: 8; stroke-dasharray: 14 10; }
+.road[data-status='infeasible'] .roadRibbon { stroke-dasharray: 16 8; }
+/* Model: nothing is solved yet; unknown roads are thin and grey. */
+.road[data-status='unsolved'] .roadRibbon { stroke-width: 5; stroke-opacity: .55; }
+/* Blackout: roads that lost their value when a sensor went offline get a coral outline. */
+.road[data-lost] .roadCasing { stroke: var(--coral); }
+
+.road[data-emphasis='related'] .roadCasing { stroke: rgb(244 240 235 / .55); }
+
+.road:focus-visible .roadOutline,
+.road:focus-visible .roadCasing { stroke: var(--coral); }
+
+.road:hover .roadCasing,
+.road[data-hovered] .roadCasing { stroke: rgb(244 240 235 / .45); }
+
+.roadFlow {
+  fill: none;
+  stroke: var(--bg-0);
+  stroke-opacity: .75;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 23;
+  animation: flow 1.6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes flow {
+  to { stroke-dashoffset: -24; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadFlow { display: none; }
+}
+
+.arrow {
+  fill: var(--tone);
+  stroke: var(--bg-0);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.road[data-status='inferred'] .arrow,
+.road[data-status='forced'] .arrow { fill: #3e7a49; stroke: var(--green); stroke-width: 1.5; }
+
+.sensor { stroke: var(--bg-0); stroke-width: 3; }
+.sensor[data-state='online'] { fill: var(--green); }
+.sensor[data-state='offline'] { fill: var(--surface); stroke: var(--coral); stroke-width: 2.5; }
+
+.suggested circle {
+  fill: none;
+  stroke: var(--ink-1);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.suggested text {
+  fill: var(--ink-1);
+  font: 500 12px var(--font-mono);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg-0);
+  stroke-width: 4px;
+}
+
+.labels { pointer-events: none; }
+
+.roadLabel {
+  fill: var(--ink-1);
+  font: 500 15px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--bg-0);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.roadLabel[data-status='unresolved'],
+.roadLabel[data-status='conflict'],
+.roadLabel[data-status='infeasible'] { fill: var(--tone); }
+.roadLabel[data-status='unsolved'] { fill: var(--ink-3); }
+.roadLabel[data-hovered] { fill: var(--ink-1); font-weight: 600; }
+.roadLabel[data-dim] { opacity: .3; }
+
+/* Junctions --------------------------------------------------------------------------------- */
+
+.junction { cursor: grab; outline: none; transition: opacity var(--motion-hover) var(--ease-out); }
+.junction:active { cursor: grabbing; }
+.root[data-tool='add-road'] .junction { cursor: pointer; }
+.junction[data-dim] { opacity: .4; }
+
+.nodeHalo { fill: transparent; stroke: none; }
+
+.node {
+  fill: var(--bg-2);
+  stroke: var(--ink-1);
+  stroke-width: 2;
+}
+
+.junction:hover .node { fill: #24242a; }
+.junction[data-selected] .nodeHalo { stroke: var(--ink-1); stroke-width: 2; }
+.junction[data-selected] .node { fill: var(--ink-1); }
+.junction[data-pending] .nodeHalo { stroke: var(--green); stroke-width: 2; stroke-dasharray: 4 3; }
+.junction:focus-visible .nodeHalo { stroke: var(--coral); stroke-width: 2.5; }
+
+.nodeName {
+  fill: var(--ink-1);
+  font: 500 15px var(--font-sans);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg-0);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.boundary line,
+.boundary path {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.boundary text {
+  fill: var(--ink-2);
+  font: 500 14px var(--font-mono);
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: var(--bg-0);
+  stroke-width: 4px;
+}
+
+/* Overlays ---------------------------------------------------------------------------------- */
+
+.empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: 340px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  color: var(--ink-2);
+  font: 400 var(--type-small) / var(--leading-small) var(--font-sans);
+  text-align: center;
+  pointer-events: none;
+}
+
+.empty strong { color: var(--ink-1); font-weight: 500; }
+
+.toolNote {
+  position: absolute;
+  left: var(--clear-left);
+  bottom: var(--space-4);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-frame-strong);
+  border-left: 3px solid var(--green);
+  background: rgb(17 17 20 / .92);
+  color: var(--ink-1);
+  font: 400 13px / 1.4 var(--font-sans);
+}
+
+.note {
+  position: absolute;
+  right: var(--clear-right);
+  bottom: var(--space-4);
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 10.5px / 1.4 var(--font-mono);
+  letter-spacing: .04em;
+  pointer-events: none;
+}

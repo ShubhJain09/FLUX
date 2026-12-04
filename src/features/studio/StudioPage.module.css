@@ -1,0 +1,125 @@
+/*
+ * Full-bleed Studio: the canvas fills the viewport and every control floats above it
+ * (handoff §3). Layers, bottom to top: canvas, scrims, title/hint, ledger/panel, bar, drawer.
+ */
+.studio {
+  --bar-h: 56px;
+  /* The verify drawer reads this; the old left rail no longer exists. */
+  --studio-rail: 0px;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg-0);
+  color: var(--ink-1);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg-0);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(11 11 13 / .92) 0%, rgb(11 11 13 / .55) 9%, rgb(11 11 13 / 0) 22%),
+    linear-gradient(0deg, rgb(11 11 13 / .7) 0%, rgb(11 11 13 / 0) 16%),
+    radial-gradient(ellipse 85% 80% at 46% 55%, rgb(11 11 13 / 0) 60%, rgb(11 11 13 / .55) 100%);
+}
+
+.panel {
+  position: absolute;
+  z-index: 12;
+  right: 16px;
+  top: calc(var(--bar-h) + 8px);
+  width: 352px;
+  /* Ends above the attribution, which sits over the camera controls in the bottom-right corner. */
+  max-height: calc(100vh - 164px);
+  overflow: auto;
+  background: rgb(14 14 17 / .95);
+  border: 1px solid rgb(244 240 235 / .10);
+  color: var(--ink-1);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(244 240 235 / .18) transparent;
+}
+
+/* An empty panel (nothing to show) must not leave a bordered box over the map. */
+.panel:empty { display: none; }
+
+.hint {
+  position: absolute;
+  z-index: 11;
+  left: 50%;
+  bottom: 26px;
+  margin: 0;
+  transform: translateX(-50%);
+  font: 400 10.5px / 1 var(--font-mono);
+  letter-spacing: .08em;
+  color: var(--ink-3);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--ink-1);
+  font: 400 10.5px / 1 var(--font-mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.loading span { color: var(--ink-3); }
+
+.fallbackNote {
+  position: absolute;
+  z-index: 11;
+  left: 50%;
+  bottom: 56px;
+  max-width: min(560px, calc(100vw - 32px));
+  margin: 0;
+  padding: 8px 14px;
+  transform: translateX(-50%);
+  border: 1px solid rgb(244 240 235 / .14);
+  background: #111114;
+  color: var(--ink-2);
+  font: 400 13px / 1.45 var(--font-sans);
+}
+
+/* The drawer is position: fixed; this wrapper lifts it above the floating panels. */
+.drawerLayer { position: relative; z-index: 30; }
+
+@media (width < 1200px), (height < 760px) {
+  .panel { width: 316px; }
+}
+
+@media (width < 1100px) {
+  .studio { --bar-h: 96px; }
+  .hint { display: none; }
+}
+
+/* Narrow screens: no overlap. Bar, title, canvas, ledger and panel stack in document flow. */
+@media (width < 900px) {
+  .studio {
+    position: static;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .canvas { position: relative; inset: auto; order: 2; height: 60dvh; flex: none; }
+  .scrim { display: none; }
+  .studio > :global([data-component='PlaceTitle']) { order: 1; }
+  .studio > :global([data-component='ObservabilityLedger']) { order: 3; }
+  .panel { position: static; order: 4; width: auto; max-height: none; overflow: visible; border-inline: 0; }
+  .fallbackNote { position: static; order: 2; transform: none; max-width: none; margin: 8px 16px; }
+}

@@ -1,0 +1,116 @@
+.sync {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-1);
+  font: 500 14px / 1.3 var(--font-sans);
+}
+
+.chip {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgb(244 240 235 / .14);
+  border-radius: 3px;
+  background: transparent;
+  font: 400 10.5px / 30px var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.chip[data-tone='good'] { color: var(--green); }
+.chip[data-tone='bad'] { color: var(--coral); border-color: rgb(255 122 100 / .5); }
+
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  display: grid;
+  gap: 8px;
+  width: 260px;
+  padding: 14px;
+  border: 1px solid rgb(244 240 235 / .12);
+  background: #111114;
+}
+
+.label {
+  margin: 0;
+  font: 400 10.5px / 1 var(--font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.note { margin: 0; color: var(--ink-2); font: 400 13px / 1.45 var(--font-sans); }
+
+.primary {
+  height: 32px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--ink-1);
+  color: var(--bg-0);
+  font: 600 13px / 1 var(--font-sans);
+  cursor: pointer;
+}
+
+.status {
+  font: 400 10.5px / 1 var(--font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.status[data-tone='good'] { color: var(--green); }
+.status[data-tone='bad'] { color: var(--coral); }
+
+.button,
+.quiet,
+.link {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgb(244 240 235 / .14);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink-1);
+  font: 500 13px / 30px var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button:hover,
+.link:hover { border-color: rgb(244 240 235 / .32); }
+.quiet { color: var(--ink-3); border-color: transparent; text-align: left; padding: 0; height: 24px; line-height: 24px; }
+.quiet:hover { color: var(--ink-1); }
+
+.input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgb(244 240 235 / .22);
+  border-radius: 3px;
+  background: #17171b;
+  color: var(--ink-1);
+  font: 400 13px / 1 var(--font-sans);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
