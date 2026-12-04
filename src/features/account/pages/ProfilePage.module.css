@@ -1,0 +1,23 @@
+.identity { display: flex; align-items: center; gap: 20px; min-width: 0; }
+
+.avatar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  border: 1px solid rgb(244 240 235 / .14);
+  background: #17171b;
+  color: var(--ink-2);
+  font: 500 22px / 1 var(--font-display);
+}
+
+.stack { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 16px; }
+
+@media (width < 900px) {
+  .fields { grid-template-columns: 1fr; width: 100%; }
+  .avatar { width: 52px; height: 52px; font-size: 18px; }
+}

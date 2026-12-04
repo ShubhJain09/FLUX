@@ -1,0 +1,214 @@
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: clamp(24px, 4vw, 72px);
+  padding: clamp(16px, 2.2vw, 32px);
+  background: var(--bg-0);
+}
+
+/* Left: the rounded visual panel (the reference's signature; the only large radius in FLUX). */
+.panel {
+  position: sticky;
+  top: clamp(16px, 2.2vw, 32px);
+  height: calc(100dvh - 2 * clamp(16px, 2.2vw, 32px));
+  min-height: 560px;
+  max-height: 960px;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid var(--line-divider);
+  isolation: isolate;
+}
+
+.home {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  z-index: 1;
+  color: var(--bg-0);
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.story {
+  position: absolute;
+  left: clamp(24px, 2.6vw, 40px);
+  right: clamp(24px, 2.6vw, 40px);
+  bottom: clamp(24px, 2.6vw, 40px);
+  z-index: 1;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font: 400 var(--type-kicker) / 1 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 4px rgb(255 122 100 / .18);
+}
+
+.headline {
+  margin: 0;
+  font: 600 clamp(40px, 4.4vw, 68px) / .96 var(--font-display);
+  letter-spacing: -.04em;
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 40ch;
+  margin: 16px 0 0;
+  font-size: var(--type-small);
+  line-height: var(--leading-small);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Right: centred narrow form column with a quiet footer. */
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid rgb(255 200 87 / .4);
+  border-radius: 3px;
+  font: 500 var(--type-rail) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 360px;
+  padding: 48px 0;
+  animation: enter var(--motion-slow) var(--ease-out) both;
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  padding-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.footer a {
+  text-decoration: none;
+  transition: color var(--motion-hover);
+}
+.footer a:hover { color: var(--ink-1); }
+
+.header { text-align: center; margin-bottom: 28px; }
+
+.title {
+  margin: 0;
+  font: 600 clamp(26px, 2.2vw, 32px) / 1.1 var(--font-display);
+  letter-spacing: -.03em;
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  font-size: var(--type-small);
+  line-height: var(--leading-small);
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+
+.notice { text-align: center; }
+.notice .title { margin-top: 14px; }
+
+.kicker {
+  margin: 0;
+  font: 400 var(--type-kicker) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--coral);
+}
+
+.primaryLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  margin-top: 28px;
+  border-radius: 8px;
+  background: var(--ink-1);
+  color: var(--bg-0);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background var(--motion-hover);
+}
+.primaryLink:hover { background: var(--white); }
+
+.devNote {
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-frame-strong);
+  border-radius: 8px;
+  text-align: left;
+  font-size: 13px;
+  line-height: var(--leading-small);
+  color: var(--ink-3);
+}
+.devNote p { margin: 0 0 8px; }
+.devNote ul { margin: 0; padding-left: 18px; }
+.devNote code { font: 400 12px / 1.6 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* Below 900px the panel becomes a banner above the form. */
+@media (width < 900px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .panel {
+    position: relative;
+    top: 0;
+    height: clamp(280px, 52vw, 380px);
+    min-height: 0;
+    border-radius: 22px;
+  }
+  .home { top: 18px; left: 20px; }
+  .headline { font-size: clamp(34px, 8vw, 48px); }
+  .lede { display: none; }
+  .status { margin-bottom: 12px; }
+  .form { padding: 32px 0 40px; }
+  .badge { position: static; align-self: flex-end; margin-top: 8px; }
+}
+
+@media (width < 480px) {
+  .story { left: 20px; right: 20px; bottom: 20px; }
+}

@@ -1,0 +1,110 @@
+rules_version = '2';
+
+// FLUX — deny by default. Every path not matched below is closed.
+// Administrator status lives in /roles/{uid}, which no client can write; it is granted from the
+// Firebase Console or scripts/grant-admin.mjs (Admin SDK, trusted machine only).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.admin == true;
+    }
+    function profile(uid) { return get(/databases/$(database)/documents/users/$(uid)); }
+    // Application-level suspension: an admin sets users/{uid}.status = 'suspended'.
+    function isActiveSelf(uid) {
+      return isSelf(uid) && exists(/databases/$(database)/documents/users/$(uid))
+        && profile(uid).data.status == 'active';
+    }
+    function validPreferences(p) {
+      return p is map && p.keys().hasOnly(['mapQuality', 'defaultView'])
+        && p.mapQuality in ['auto', 'high', 'balanced', 'low']
+        && p.defaultView in ['3d', 'plan', 'schematic'];
+    }
+    function validName(value, max) { return value is string && value.size() >= 1 && value.size() <= max; }
+    function optionalString(value, max) { return value == null || (value is string && value.size() <= max); }
+
+    // ── Profiles ─────────────────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+
+      // Created once, by its owner, always active, with the owner's own verified-by-Auth email.
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'photoURL', 'preferences', 'status', 'createdAt', 'updatedAt'])
+        && validName(request.resource.data.displayName, 80)
+        && request.resource.data.email == request.auth.token.email
+        && optionalString(request.resource.data.photoURL, 2048)
+        && validPreferences(request.resource.data.preferences)
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // Owners edit only presentational fields; status and createdAt are protected.
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'preferences', 'updatedAt'])
+        && validName(request.resource.data.displayName, 80)
+        && request.resource.data.email == request.auth.token.email
+        && optionalString(request.resource.data.photoURL, 2048)
+        && validPreferences(request.resource.data.preferences)
+        && request.resource.data.updatedAt == request.time;
+
+      // Administrators may change only the access status.
+      allow update: if isAdmin() && !isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['active', 'suspended']
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+
+      // ── Private saved networks ─────────────────────────────────────────
+      match /projects/{projectId} {
+        function validProject(data) {
+          return data.keys().hasOnly(['name', 'document', 'summary', 'geographic', 'revision', 'createdAt', 'updatedAt'])
+            && validName(data.name, 80)
+            && data.document is string && data.document.size() <= 800000
+            && data.summary is map
+            && data.summary.keys().hasOnly(['junctions', 'roads', 'sensors', 'status'])
+            && data.summary.junctions is int && data.summary.roads is int && data.summary.sensors is int
+            && data.summary.status in ['empty', 'invalid', 'unique', 'infinite', 'inconsistent', 'infeasible']
+            && data.geographic is bool
+            && data.revision is int
+            && data.updatedAt == request.time;
+        }
+        allow read: if isActiveSelf(uid) || isAdmin();
+        allow create: if isActiveSelf(uid) && validProject(request.resource.data)
+          && request.resource.data.revision == 1 && request.resource.data.createdAt == request.time;
+        // Revisions only move forward by one, so a stale editor cannot overwrite a newer save.
+        allow update: if isActiveSelf(uid) && validProject(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && (request.resource.data.revision == resource.data.revision + 1
+            || (request.resource.data.revision == resource.data.revision
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'updatedAt'])));
+        allow delete: if isActiveSelf(uid);
+      }
+    }
+
+    // Admin statistics across every user's projects (collection-group queries).
+    match /{path=**}/projects/{projectId} {
+      allow read: if isAdmin();
+    }
+
+    // ── Roles: read your own, admins read all, nobody writes from a client ──
+    match /roles/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // ── Activity: append-only, own events, fixed shape; admins read ────────
+    match /activity/{eventId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['sign-up', 'sign-in', 'project-create', 'project-save', 'project-delete']
+        && request.resource.data.at == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
