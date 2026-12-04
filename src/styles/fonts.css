@@ -1,0 +1,78 @@
+@font-face {
+  font-family: 'Funnel Display';
+  src: url('../assets/fonts/funnel-display-latin-600-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Funnel Sans';
+  src: url('../assets/fonts/funnel-sans-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Funnel Sans';
+  src: url('../assets/fonts/funnel-sans-latin-500-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Funnel Sans';
+  src: url('../assets/fonts/funnel-sans-latin-600-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* Width and baseline adjustments measured against the bundled Latin faces. */
+@font-face {
+  font-family: 'Funnel Display Fallback';
+  src: local('Arial Bold');
+  font-weight: 600;
+  size-adjust: 100.52%;
+  ascent-override: 99.48%;
+  descent-override: 24.87%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Funnel Sans Fallback';
+  src: local('Arial');
+  font-weight: 400 600;
+  size-adjust: 97.42%;
+  ascent-override: 102.65%;
+  descent-override: 25.66%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono Fallback';
+  src: local('Courier New');
+  font-weight: 400 500;
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}

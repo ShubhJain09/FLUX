@@ -1,0 +1,118 @@
+:root {
+  --bg-0: #0b0b0d;
+  --bg-1: #111114;
+  --bg-2: #17171b;
+  --surface: #0e0e11;
+  --ink-1: #f4f0eb;
+  --ink-2: #b8b2aa;
+  --ink-3: #8c877f;
+  --ink-lede: #c9c3ba;
+  --coral: #ff7a64;
+  --green: #86ff9a;
+  --amber: #ffc857;
+  --white: #fff;
+
+  --font-display: 'Funnel Display', 'Funnel Display Fallback', system-ui, sans-serif;
+  --font-sans: 'Funnel Sans', 'Funnel Sans Fallback', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
+  --type-hero: clamp(60px, 9.4vw, 156px);
+  --type-cta: clamp(50px, 7.4vw, 124px);
+  --type-section: clamp(46px, 6.2vw, 100px);
+  --type-stage: clamp(28px, 2.6vw, 38px);
+  --type-blind-spots: clamp(26px, 2.4vw, 34px);
+  --type-principle: clamp(24px, 2.2vw, 32px);
+  --type-count: 96px;
+  --type-count-unit: 32px;
+  --type-menu: 34px;
+  --type-status: 24px;
+  --type-lens-tag: 28px;
+  --type-lens-counter: 22px;
+  --type-hero-lede: clamp(18px, 1.55vw, 22px);
+  --type-section-lede: clamp(17px, 1.35vw, 20px);
+  --type-body: 17px;
+  --type-control: 16px;
+  --type-nav: 15px;
+  --type-small: 14px;
+  --type-equation: 13px;
+  --type-kicker: 12px;
+  --type-rail: 11px;
+  --leading-hero: .90;
+  --leading-cta: .92;
+  --leading-section: .94;
+  --leading-body: 1.55;
+  --leading-small: 1.45;
+  --leading-equation: 1.7;
+  --tracking-hero: -.048em;
+  --tracking-section: -.044em;
+  --tracking-stage: -.03em;
+  --tracking-kicker: .14em;
+  --tracking-rail: .10em;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-42: 168px;
+  --container-max: 1440px;
+  --gutter: clamp(20px, 4vw, 64px);
+  --section-space: clamp(96px, 12vw, 168px);
+  --story-bottom: clamp(64px, 8vw, 120px);
+  --nav-height: 80px;
+  --nav-compact-height: 64px;
+  --story-columns: 2;
+  --companion-display: block;
+  --lens-radius-scale: 1;
+  --reading-form-position: absolute;
+
+  --line-section: rgb(244 240 235 / .06);
+  --line-divider: rgb(244 240 235 / .08);
+  --line-rail: rgb(244 240 235 / .10);
+  --line-frame: rgb(244 240 235 / .12);
+  --line-frame-strong: rgb(244 240 235 / .14);
+  --line-tool: rgb(244 240 235 / .22);
+  --line-control: rgb(244 240 235 / .32);
+  --radius-frame: 0;
+  --radius-control: 3px;
+  --control-height: 52px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --ease-scroll: cubic-bezier(.6, 0, .2, 1);
+  --motion-hover: .2s;
+  --motion-nav: .35s;
+  --motion-fast: .4s;
+  --motion-state: .5s;
+  --motion-slow: .6s;
+  --motion-camera: 1.1s;
+  --motion-build: 1.3s;
+  --motion-blink: 1.2s;
+  --motion-pulse: 1.8s;
+  --motion-scroll: 2.4s;
+}
+
+/* CSS media queries use literal breakpoints. Component layouts consume these values. */
+@media (width < 900px) {
+  :root { --nav-height: var(--nav-compact-height); --story-columns: 1; }
+}
+
+@media (width < 760px) {
+  :root { --companion-display: none; }
+}
+
+@media (width < 700px) {
+  :root { --lens-radius-scale: .8; }
+}
+
+@media (width <= 600px) {
+  :root { --reading-form-position: static; }
+}

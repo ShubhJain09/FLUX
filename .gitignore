@@ -1,0 +1,75 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-emulator/
+dist-guest/
+dist-e2e/
+dist-unconfigured/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.vite/
+.eslintcache
+
+# Local credentials and environment files (.mcp.json is tracked: it only holds ${ENV_VAR} references)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*service-account*.json
+*-adminsdk-*.json
+firebase-debug.log
+firestore-debug.log
+.secrets/
+
+# Local tool state and generated development artefacts
+.claude/settings.local.json
+.playwright-mcp/
+*.log
+tmp/
+.DS_Store
+
+# Private third-party visual reference material (local art direction only; never publish)
+docs/references/*
+!docs/references/README.md
+# Reference uploads bundled inside Claude Design exports (competition slide, third-party
+# inspiration, reference screenshots and video). The approved prototype files stay tracked.
+docs/design/*/uploads/
+# Licensed hero footage is deployed, not committed (stock licences forbid redistributing unaltered files).
+public/media/hero/*
+!public/media/hero/scenes.json
+!public/media/hero/README.md
+
+# Phase 03F review screenshots contain stock-footage frames; kept local like the footage itself.
+docs/handoff/phase-03f-screenshots/
+
+# Phase recordings contain frames of licensed stock footage and are large; keep them local
+docs/handoff/**/*.webm
+
+# Firebase CLI hosting cache
+.firebase/
+
+# Historical verification evidence kept locally only (large). Representative screenshots stay tracked:
+# baseline-screenshots, phase-04c-screenshots, phase-06-screenshots, phase-06b-screenshots, phase-08-live,
+# and two hero-restored captures.
+docs/handoff/phase-03a-screenshots/
+docs/handoff/phase-03a1-screenshots/
+docs/handoff/phase-03f-screenshots/
+docs/handoff/phase-04-screenshots/
+docs/handoff/phase-04b-screenshots/
+docs/handoff/phase-07-media/
+docs/handoff/phase-07b-media/
+docs/handoff/hero-restored/*
+!docs/handoff/hero-restored/scene1-hero.png
+!docs/handoff/hero-restored/mobile-390.png
+
+# Private agent configuration, internal prompts and tool state (kept locally, not published)
+.claude/
+.agents/
+CLAUDE.md
+AGENTS.md
+.mcp.json
+prompts/

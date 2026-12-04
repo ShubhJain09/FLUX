@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "tokyo",
+      "sources": [{ "src": "tokyo-1080.webm", "type": "video/webm" }, { "src": "tokyo-1080.mp4", "type": "video/mp4" }],
+      "compactSources": [{ "src": "tokyo-720.mp4", "type": "video/mp4" }],
+      "poster": "tokyo-poster.webp",
+      "durationMs": 9000,
+      "focus": { "x": 0.5, "y": 0.58 },
+      "credit": { "title": "Dynamic Time-Lapse of Shibuya Crossing", "author": "Timo Volz", "licence": "Pexels License", "url": "https://www.pexels.com/video/dynamic-time-lapse-of-shibuya-crossing-35488258/" }
+    },
+    {
+      "id": "singapore",
+      "sources": [{ "src": "singapore-1080.webm", "type": "video/webm" }, { "src": "singapore-1080.mp4", "type": "video/mp4" }],
+      "compactSources": [{ "src": "singapore-720.mp4", "type": "video/mp4" }],
+      "poster": "singapore-poster.webp",
+      "durationMs": 9000,
+      "focus": { "x": 0.62, "y": 0.5 },
+      "credit": { "title": "Night Traffic Timelapse in Singapore City", "author": "Timo Volz", "licence": "Pexels License", "url": "https://www.pexels.com/video/night-traffic-timelapse-in-singapore-city-30570500/" }
+    },
+    {
+      "id": "expressway",
+      "sources": [{ "src": "expressway-1080.webm", "type": "video/webm" }, { "src": "expressway-1080.mp4", "type": "video/mp4" }],
+      "compactSources": [{ "src": "expressway-720.mp4", "type": "video/mp4" }],
+      "poster": "expressway-poster.webp",
+      "durationMs": 9000,
+      "focus": { "x": 0.45, "y": 0.5 },
+      "credit": { "title": "Dynamic Nighttime City Expressway Timelapse", "author": "Jakub Zerdzicki", "licence": "Pexels License", "url": "https://www.pexels.com/video/dynamic-nighttime-city-expressway-timelapse-38721149/" }
+    },
+    {
+      "id": "mumbai",
+      "sources": [{ "src": "mumbai-1080.webm", "type": "video/webm" }, { "src": "mumbai-1080.mp4", "type": "video/mp4" }],
+      "compactSources": [{ "src": "mumbai-720.mp4", "type": "video/mp4" }],
+      "poster": "mumbai-poster.webp",
+      "durationMs": 8500,
+      "focus": { "x": 0.58, "y": 0.38 },
+      "credit": { "title": "Dramatic Aerial View of Mumbai Skyline at Night", "author": "Rajkumarrr comics", "licence": "Pexels License", "url": "https://www.pexels.com/video/dramatic-aerial-view-of-mumbai-skyline-at-night-41169415/" }
+    }
+  ]
+}

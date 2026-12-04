@@ -1,0 +1,57 @@
+{
+  "name": "flux-traffic-solver",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.core.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:fixtures": "vitest run tests/unit/fixtures.test.ts",
+    "test:reference": "vitest run tests/unit/reference.test.ts",
+    "test:browser": "playwright test && playwright test --config playwright.unconfigured.config.ts",
+    "emulators": "firebase emulators:start --only auth,firestore --project demo-flux",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-flux \"vitest run --config vitest.rules.config.ts\"",
+    "test:accounts": "firebase emulators:exec --only auth,firestore --project demo-flux \"playwright test --config playwright.accounts.config.ts\""
+  },
+  "dependencies": {
+    "@deck.gl/core": "9.4.2",
+    "@deck.gl/extensions": "9.4.2",
+    "@deck.gl/geo-layers": "9.4.2",
+    "@deck.gl/layers": "9.4.2",
+    "@deck.gl/mapbox": "9.4.2",
+    "@luma.gl/core": "9.4.2",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "firebase": "12.19.0",
+    "maplibre-gl": "6.20.0",
+    "motion": "14.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@firebase/rules-unit-testing": "5.0.2",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "firebase-admin": "14.5.1",
+    "firebase-tools": "15.38.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

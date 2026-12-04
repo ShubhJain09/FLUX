@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  background: var(--bg-0);
+  color: var(--ink-1);
+  font: 400 var(--type-body) / var(--leading-body) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 0; }
+button { font: inherit; }
+a { color: inherit; }
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--coral);
+  outline-offset: var(--focus-offset);
+}
+
+::selection { background: var(--coral); color: var(--bg-0); }
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html { scroll-behavior: smooth; }

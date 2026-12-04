@@ -1,0 +1,161 @@
+.container, .headerInner {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.header { border-bottom: 1px solid var(--line-section); }
+.headerInner {
+  min-height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.rail {
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 var(--type-rail) / var(--leading-small) var(--font-mono);
+  letter-spacing: var(--tracking-rail);
+  text-transform: uppercase;
+}
+
+.intro {
+  padding-block: var(--space-16) var(--space-8);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.intro h1 {
+  margin: 0;
+  font: 600 var(--type-section) / var(--leading-section) var(--font-display);
+  letter-spacing: var(--tracking-section);
+}
+
+.button {
+  min-height: var(--control-height);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline: var(--space-5);
+  border: 1px solid var(--line-control);
+  border-radius: var(--radius-control);
+  background: rgb(11 11 13 / .2);
+  color: var(--ink-1);
+  font-size: var(--type-control);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-hover), border-color var(--motion-hover);
+}
+
+.button:hover { border-color: var(--ink-1); background: var(--line-section); }
+
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(var(--story-columns), minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.panel, .palette, .details {
+  border: 1px solid var(--line-frame);
+  border-radius: var(--radius-frame);
+  background: var(--surface);
+}
+
+.panelHeading {
+  margin: 0;
+  padding: 14px var(--space-5);
+  border-bottom: 1px solid var(--line-rail);
+  color: var(--ink-2);
+  font: 400 var(--type-kicker) / var(--leading-small) var(--font-mono);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+}
+
+.fontRow, .statusGroup { padding: var(--space-4) var(--space-5); }
+.fontRow + .fontRow, .statusGroup + .statusGroup { border-top: 1px solid var(--line-divider); }
+
+.typeLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--ink-2);
+  font: 400 var(--type-kicker) / var(--leading-small) var(--font-mono);
+}
+
+.display {
+  margin: var(--space-2) 0 0;
+  font: 600 var(--type-cta) / var(--leading-cta) var(--font-display);
+  letter-spacing: var(--tracking-hero);
+}
+
+.sansSpecimen, .monoSpecimen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-2) 0 0;
+}
+
+.sansSpecimen span:nth-child(2), .monoSpecimen span:nth-child(2) { font-weight: 500; }
+.sansSpecimen span:nth-child(3) { font-weight: 600; }
+.monoSpecimen { font-family: var(--font-mono); font-size: var(--type-nav); }
+
+.roads, .sensors, .colors ul {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.roads { display: grid; gap: var(--space-3); }
+.roads li, .sensors li, .colors li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  color: var(--ink-2);
+  font-size: var(--type-small);
+}
+
+.sensors { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); }
+
+.palette, .details { margin-top: var(--space-4); }
+.details { margin-bottom: var(--space-12); }
+.container { padding-bottom: var(--space-8); }
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-10);
+  padding: var(--space-4) var(--space-5);
+}
+
+.colors ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
+.colors li { gap: var(--space-2); }
+.colors code { font: 400 var(--type-kicker) / var(--leading-small) var(--font-mono); }
+.swatch { width: 16px; height: 16px; border: 1px solid var(--line-frame-strong); }
+
+.details dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  align-items: center;
+  font: 400 var(--type-equation) / var(--leading-equation) var(--font-mono);
+}
+
+.details dt { color: var(--ink-3); }
+.details dd { margin: 0; }
+
+@media (width < 900px) {
+  .intro { padding-top: var(--space-8); }
+}
+
+@media (forced-colors: active) {
+  .swatch { forced-color-adjust: none; }
+}

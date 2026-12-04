@@ -1,0 +1,15 @@
+.nav, .footer {
+  display: inline-flex;
+  align-items: end;
+  flex: none;
+}
+
+.nav { gap: var(--space-2); }
+.nav svg:last-child { margin-bottom: 6px; }
+.footer { gap: var(--space-3); }
+.footer svg:last-child { margin-bottom: 9px; }
+.horizon { fill: var(--coral); }
+
+@media (forced-colors: active) {
+  .horizon { fill: currentColor; }
+}
