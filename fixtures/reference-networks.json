@@ -1,0 +1,450 @@
+[
+  {
+    "id": "three-corridors",
+    "network": {
+      "junctions": [
+        {
+          "id": "S",
+          "name": "S",
+          "externalInflow": 900,
+          "externalOutflow": 0
+        },
+        {
+          "id": "A",
+          "name": "A",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "C",
+          "name": "C",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "T",
+          "name": "T",
+          "externalInflow": 0,
+          "externalOutflow": 900
+        }
+      ],
+      "roads": [
+        {
+          "id": "SA",
+          "sourceId": "S",
+          "targetId": "A",
+          "capacity": 400,
+          "measuredFlow": 260
+        },
+        {
+          "id": "AT",
+          "sourceId": "A",
+          "targetId": "T",
+          "capacity": 400,
+          "measuredFlow": null
+        },
+        {
+          "id": "SB",
+          "sourceId": "S",
+          "targetId": "B",
+          "capacity": 500,
+          "measuredFlow": 340
+        },
+        {
+          "id": "BT",
+          "sourceId": "B",
+          "targetId": "T",
+          "capacity": 500,
+          "measuredFlow": null
+        },
+        {
+          "id": "SC",
+          "sourceId": "S",
+          "targetId": "C",
+          "capacity": 600,
+          "measuredFlow": null
+        },
+        {
+          "id": "CT",
+          "sourceId": "C",
+          "targetId": "T",
+          "capacity": 600,
+          "measuredFlow": null
+        }
+      ]
+    },
+    "expected": {
+      "algebraicStatus": "unique",
+      "determinedFlows": {
+        "SA": 260,
+        "AT": 260,
+        "SB": 340,
+        "BT": 340,
+        "SC": 300,
+        "CT": 300
+      },
+      "nullity": 0
+    }
+  },
+  {
+    "id": "blackout-central",
+    "network": {
+      "junctions": [
+        {
+          "id": "S",
+          "name": "S",
+          "externalInflow": 900,
+          "externalOutflow": 0
+        },
+        {
+          "id": "A",
+          "name": "A",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "C",
+          "name": "C",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "T",
+          "name": "T",
+          "externalInflow": 0,
+          "externalOutflow": 900
+        }
+      ],
+      "roads": [
+        {
+          "id": "SA",
+          "sourceId": "S",
+          "targetId": "A",
+          "capacity": 400,
+          "measuredFlow": 260
+        },
+        {
+          "id": "AT",
+          "sourceId": "A",
+          "targetId": "T",
+          "capacity": 400,
+          "measuredFlow": null
+        },
+        {
+          "id": "SB",
+          "sourceId": "S",
+          "targetId": "B",
+          "capacity": 500,
+          "measuredFlow": null
+        },
+        {
+          "id": "BT",
+          "sourceId": "B",
+          "targetId": "T",
+          "capacity": 500,
+          "measuredFlow": null
+        },
+        {
+          "id": "SC",
+          "sourceId": "S",
+          "targetId": "C",
+          "capacity": 600,
+          "measuredFlow": null
+        },
+        {
+          "id": "CT",
+          "sourceId": "C",
+          "targetId": "T",
+          "capacity": 600,
+          "measuredFlow": null
+        }
+      ]
+    },
+    "expected": {
+      "algebraicStatus": "infinite",
+      "determinedFlows": {
+        "SA": 260,
+        "AT": 260
+      },
+      "nullity": 1
+    }
+  },
+  {
+    "id": "restore-southern",
+    "network": {
+      "junctions": [
+        {
+          "id": "S",
+          "name": "S",
+          "externalInflow": 900,
+          "externalOutflow": 0
+        },
+        {
+          "id": "A",
+          "name": "A",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "C",
+          "name": "C",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "T",
+          "name": "T",
+          "externalInflow": 0,
+          "externalOutflow": 900
+        }
+      ],
+      "roads": [
+        {
+          "id": "SA",
+          "sourceId": "S",
+          "targetId": "A",
+          "capacity": 400,
+          "measuredFlow": 260
+        },
+        {
+          "id": "AT",
+          "sourceId": "A",
+          "targetId": "T",
+          "capacity": 400,
+          "measuredFlow": null
+        },
+        {
+          "id": "SB",
+          "sourceId": "S",
+          "targetId": "B",
+          "capacity": 500,
+          "measuredFlow": null
+        },
+        {
+          "id": "BT",
+          "sourceId": "B",
+          "targetId": "T",
+          "capacity": 500,
+          "measuredFlow": null
+        },
+        {
+          "id": "SC",
+          "sourceId": "S",
+          "targetId": "C",
+          "capacity": 600,
+          "measuredFlow": 300
+        },
+        {
+          "id": "CT",
+          "sourceId": "C",
+          "targetId": "T",
+          "capacity": 600,
+          "measuredFlow": null
+        }
+      ]
+    },
+    "expected": {
+      "algebraicStatus": "unique",
+      "determinedFlows": {
+        "SA": 260,
+        "AT": 260,
+        "SB": 340,
+        "BT": 340,
+        "SC": 300,
+        "CT": 300
+      },
+      "nullity": 0
+    }
+  },
+  {
+    "id": "zero-flow",
+    "network": {
+      "junctions": [
+        {
+          "id": "A",
+          "name": "A",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "externalInflow": 0,
+          "externalOutflow": 0
+        }
+      ],
+      "roads": [
+        {
+          "id": "AB",
+          "sourceId": "A",
+          "targetId": "B",
+          "capacity": 1000,
+          "measuredFlow": 0
+        }
+      ]
+    },
+    "expected": {
+      "algebraicStatus": "unique",
+      "determinedFlows": {
+        "AB": 0
+      },
+      "nullity": 0
+    }
+  },
+  {
+    "id": "inconsistent-boundary",
+    "network": {
+      "junctions": [
+        {
+          "id": "A",
+          "name": "A",
+          "externalInflow": 100,
+          "externalOutflow": 0
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "externalInflow": 0,
+          "externalOutflow": 90
+        }
+      ],
+      "roads": [
+        {
+          "id": "AB",
+          "sourceId": "A",
+          "targetId": "B",
+          "capacity": 1000,
+          "measuredFlow": null
+        }
+      ]
+    },
+    "expected": {
+      "algebraicStatus": "inconsistent",
+      "determinedFlows": {},
+      "nullity": null
+    }
+  },
+  {
+    "id": "negative-inferred",
+    "network": {
+      "junctions": [
+        {
+          "id": "A",
+          "name": "A",
+          "externalInflow": 0,
+          "externalOutflow": 100
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "externalInflow": 100,
+          "externalOutflow": 0
+        }
+      ],
+      "roads": [
+        {
+          "id": "AB",
+          "sourceId": "A",
+          "targetId": "B",
+          "capacity": 1000,
+          "measuredFlow": null
+        }
+      ]
+    },
+    "expected": {
+      "algebraicStatus": "unique",
+      "determinedFlows": {
+        "AB": -100
+      },
+      "nullity": 0
+    }
+  },
+  {
+    "id": "capacity-violation",
+    "network": {
+      "junctions": [
+        {
+          "id": "A",
+          "name": "A",
+          "externalInflow": 120,
+          "externalOutflow": 0
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "externalInflow": 0,
+          "externalOutflow": 120
+        }
+      ],
+      "roads": [
+        {
+          "id": "AB",
+          "sourceId": "A",
+          "targetId": "B",
+          "capacity": 100,
+          "measuredFlow": null
+        }
+      ]
+    },
+    "expected": {
+      "algebraicStatus": "unique",
+      "determinedFlows": {
+        "AB": 120
+      },
+      "nullity": 0
+    }
+  },
+  {
+    "id": "fractional",
+    "network": {
+      "junctions": [
+        {
+          "id": "A",
+          "name": "A",
+          "externalInflow": 12.5,
+          "externalOutflow": 0
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "externalInflow": 0,
+          "externalOutflow": 12.5
+        }
+      ],
+      "roads": [
+        {
+          "id": "AB",
+          "sourceId": "A",
+          "targetId": "B",
+          "capacity": 1000,
+          "measuredFlow": null
+        }
+      ]
+    },
+    "expected": {
+      "algebraicStatus": "unique",
+      "determinedFlows": {
+        "AB": 12.5
+      },
+      "nullity": 0
+    }
+  }
+]
