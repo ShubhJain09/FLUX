@@ -41,6 +41,7 @@ export function AccountShell({ page, children }: { page: AccountPageId; children
           <NavLink href="/studio" current={false}>Studio</NavLink>
           <NavLink href="/profile" current={page === 'profile'}>Profile</NavLink>
           {session.isAdmin && <NavLink href="/admin" current={page === 'admin'}>Control</NavLink>}
+          <NavLink href="/help" current={false}>Help</NavLink>
         </nav>
         <div className={styles.menu}><AccountMenu variant="studio" /></div>
       </header>

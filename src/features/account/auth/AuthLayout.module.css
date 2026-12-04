@@ -123,6 +123,8 @@
   color: var(--ink-3);
 }
 
+.legal { display: inline-flex; gap: 20px; }
+
 .footer a {
   text-decoration: none;
   transition: color var(--motion-hover);

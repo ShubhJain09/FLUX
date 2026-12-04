@@ -31,6 +31,11 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
         <footer className={styles.footer}>
           <a href="/">← FLUX</a>
+          <nav className={styles.legal} aria-label="Legal and help">
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/help">Help</a>
+          </nav>
         </footer>
       </main>
     </div>

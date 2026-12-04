@@ -100,7 +100,7 @@ function Profile({ session }: { session: SignedInSession }) {
         </div>
       </section>
 
-      <p className={page.note}>FLUX stores only your name, email, avatar URL and preferences. Passwords are handled by Firebase Authentication and never reach FLUX.</p>
+      <p className={page.note}>Your profile holds your name, email, avatar URL and preferences; see the <a href="/privacy">Privacy Policy</a> for everything FLUX stores. Passwords are handled by Firebase Authentication and never reach FLUX.</p>
     </>
   );
 }

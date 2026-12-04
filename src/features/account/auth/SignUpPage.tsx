@@ -88,10 +88,14 @@ export function SignUpPage() {
           hint={`At least ${MIN_PASSWORD_LENGTH} characters.`} minLength={MIN_PASSWORD_LENGTH}
           value={password} onChange={event => setPassword(event.target.value)} error={problems.password} disabled={working} />
         <SubmitButton busy={busy} label="Create account" busyLabel="Creating account…" />
+        <p className={styles.consent}>
+          By creating an account, you agree to our <a href="/terms">Terms &amp; Conditions</a> and acknowledge
+          our <a href="/privacy">Privacy Policy</a>.
+        </p>
         <Divider />
         <GoogleButton busy={google.busy} disabled={working} onClick={() => { setFailure(null); void google.start(); }} />
         <Footnote>Already have an account? <a href={`/signin${query}`}>Sign in</a></Footnote>
-        <Footnote>FLUX stores only your name, email and saved networks. Google sign-in shares your basic profile, nothing more.</Footnote>
+        <Footnote>FLUX stores your profile (name, email, picture link and preferences), your saved networks and a log of account events such as sign-ins and saves. Google sign-in shares only your basic profile and email.</Footnote>
       </form>
     </AuthLayout>
   );

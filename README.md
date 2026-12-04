@@ -55,6 +55,10 @@ It never guesses an unresolved value. Instead it shows the relation that does ho
   - A personal workspace in Cloud Firestore, where saves are revision-checked so nothing is silently overwritten.
   - **FLUX Control**, an administrator console that reads real Firestore counts and manages application-level suspension.
 - **Public homepage:** a cinematic hero across four cities and interactive explanations of the method.
+- **Help and legal pages** (public):
+  - [Help Center](https://flux-6983d.web.app/help): searchable articles and FAQs.
+  - [Contact & Support](https://flux-6983d.web.app/contact): topic-specific email links and GitHub Issues for non-sensitive reports.
+  - [Privacy Policy](https://flux-6983d.web.app/privacy) and [Terms & Conditions](https://flux-6983d.web.app/terms).
 
 | | |
 |---|---|
@@ -147,7 +151,7 @@ Results of the final release run:
 | Firestore rules | 14 / 14 |
 | Account flows | 5 / 5 |
 | Unconfigured deployment | 3 / 3 |
-| Browser suite | 143 passed, 0 failed (33 skips by design on some viewports) |
+| Browser suite | 199 passed, 0 failed (33 skips by design on some viewports), including the Help, Contact, Privacy and Terms pages |
 | Typecheck, lint, production build | clean |
 
 **Manual production checks on the live site** (owner's Google account), all passed:
@@ -165,10 +169,15 @@ npx firebase deploy --only hosting --project <your-project>
 
 `firebase.json` serves `dist/` with rewrites for every app route. Netlify and Vercel equivalents are provided in `public/_redirects` and `vercel.json`.
 
+## Support
+- Email: [workspaceshubhjain@gmail.com](mailto:workspaceshubhjain@gmail.com) for questions, privacy and account-data requests, and private security reports.
+- [GitHub Issues](https://github.com/ShubhJain09/FLUX/issues) for non-sensitive bugs and suggestions. Never post credentials, private account data or vulnerabilities there.
+- FLUX is an independent, non-commercial educational project maintained by its developer. No source-code licence is granted at this time; third-party licences are listed in `public/licenses/`.
+
 ## Data provenance and third-party attribution
 - **Map data:** © OpenStreetMap contributors (ODbL). Tiles come from OpenFreeMap / OpenMapTiles and are attributed on the map.
 - **Hero footage:** Pexels License, credited per clip in `public/media/hero/scenes.json`. The clips are not redistributed in this repository.
-- **Libraries:** React (MIT), MapLibre GL JS (BSD-3-Clause), deck.gl and luma.gl (MIT), Firebase JS SDK (Apache-2.0).
+- **Libraries:** React (MIT), MapLibre GL JS (BSD-3-Clause), deck.gl and luma.gl (MIT), Firebase JS SDK (Apache-2.0), all with licence texts in `public/licenses/`.
 - **Fonts:** Funnel Display, Funnel Sans and IBM Plex Mono (SIL OFL 1.1).
 - Licence texts are in `public/licenses/`.
 - **Brand:** the Horizon symbol and FLUX wordmark are the project's own brand assets.
@@ -178,6 +187,7 @@ npx firebase deploy --only hosting --project <your-project>
 - **Hardware WebGL:** the 3D map needs it; other environments use the schematic.
 - **Hosting quota:** Firebase Spark allows 360 MB of transfer per day. A desktop homepage visit streams about 23 MB of 1080p video, so heavy traffic can exhaust the daily quota.
 - **Email delivery:** delivery of verification and password-reset emails to a real inbox has not been confirmed.
+- **Legal review:** the Privacy Policy and Terms have not been reviewed by a lawyer. Account deletion is handled manually on request.
 - **Admin scope:** FLUX Control manages application-level access. Firebase Auth accounts are disabled or deleted in the Firebase Console.
 - **No mobile Studio layout:** below 900 px the Studio panels stack.
 

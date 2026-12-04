@@ -105,6 +105,7 @@ function SignedInMenu({ variant, user, isAdmin }: { variant: Variant; user: Sess
           <a role="menuitem" tabIndex={-1} className={styles.item} href="/profile">Profile</a>
           <a role="menuitem" tabIndex={-1} className={styles.item} href="/workspace">My Workspace</a>
           <a role="menuitem" tabIndex={-1} className={styles.item} href="/studio">Studio</a>
+          <a role="menuitem" tabIndex={-1} className={styles.item} href="/help">Help Center</a>
           {isAdmin && <a role="menuitem" tabIndex={-1} className={styles.item} href="/admin">Administration</a>}
           <div className={styles.divider} role="separator" />
           <button role="menuitem" tabIndex={-1} type="button" className={styles.item} disabled={signingOut}

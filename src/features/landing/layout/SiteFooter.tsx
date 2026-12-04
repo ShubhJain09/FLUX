@@ -1,11 +1,17 @@
 import { BrandLockup } from '../../../components/brand/Brand';
 import styles from './SiteFooter.module.css';
 
+import { SITE } from '../../../config/site';
+
+// Section links are root-relative ("/#studio") so the footer also works on the Help, Contact and legal
+// pages; on the homepage they remain same-document jumps.
 const COLUMNS = [
-  { title: 'Product', links: [['Studio', '#studio'], ['Technology', '#technology'], ['Discover', '#discover']] },
-  { title: 'Research', links: [['Methodology', '#foundations'], ['The Lens', '#xray']] },
+  { title: 'Product', links: [['Studio', '/#studio'], ['Technology', '/#technology'], ['Discover', '/#discover']] },
+  { title: 'Research', links: [['Methodology', '/#foundations'], ['The Lens', '/#xray']] },
   // D-C1: these point at the statements they name instead of at the footer itself.
-  { title: 'About', links: [['About FLUX', '#about-flux'], ['PS-08 brief', '#ps-08']] },
+  { title: 'About', links: [['About FLUX', '/#about-flux'], ['PS-08 brief', '/#ps-08']] },
+  { title: 'Support', links: [['Help Center', '/help'], ['Contact & Support', '/contact'], ['Privacy Policy', '/privacy'],
+    ['Terms & Conditions', '/terms'], ['GitHub', SITE.repositoryUrl]] },
 ] as const;
 
 /** Approved footer (FLUX Landing.dc.html lines 661–696). */
@@ -22,7 +28,9 @@ export function SiteFooter() {
             {COLUMNS.map(column => (
               <div key={column.title} className={styles.column}>
                 <span className={styles.columnTitle}>{column.title}</span>
-                {column.links.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
+                {column.links.map(([label, href]) => href.startsWith('https://')
+                  ? <a key={label} href={href} target="_blank" rel="noreferrer">{label}<span className="visually-hidden"> (opens in a new tab)</span></a>
+                  : <a key={label} href={href}>{label}</a>)}
               </div>
             ))}
           </nav>

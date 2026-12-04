@@ -8,3 +8,7 @@
 /profile        /index.html   200
 /workspace      /index.html   200
 /admin          /index.html   200
+/privacy        /index.html   200
+/terms          /index.html   200
+/help           /index.html   200
+/contact        /index.html   200

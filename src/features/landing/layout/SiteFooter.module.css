@@ -3,7 +3,7 @@
 .intro { flex: 1 1 360px; max-width: 460px; display: flex; flex-direction: column; gap: 24px; color: var(--ink-1); }
 .description { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
 .description:focus, .bottom span:focus { outline: none; }
-.columns { flex: 0 1 520px; display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 32px; }
+.columns { flex: 0 1 680px; display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap: 32px; }
 .column { display: flex; flex-direction: column; gap: 12px; font-size: var(--type-nav); }
 .column a { color: var(--ink-2); text-decoration: none; transition: color var(--motion-hover); }
 .column a:hover { color: var(--ink-1); }
