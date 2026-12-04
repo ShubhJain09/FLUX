@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>FLUX Studio</title>
+<link rel="icon" type="image/svg+xml" href="assets/brand/flux-favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&amp;family=Funnel+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0B0D;color:#F4F0EB;overflow:hidden}
+body{font-family:'Funnel Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#F4F0EB;text-decoration:none}
+a:hover{color:#FFFFFF}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #FF7A64;outline-offset:2px}
+::selection{background:#FF7A64;color:#0B0B0D}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+
+<div data-component="StudioApp" style="position:fixed;inset:0;background:#0B0B0D;color:#F4F0EB;overflow:hidden">
+
+  <!-- Spatial canvas -->
+  <div data-layer="SpatialCanvas" style="position:absolute;inset:0">
+    <canvas ref="{{canvasRef}}" tabindex="0" aria-label="{{canvasAria}}" onKeyDown="{{onCanvasKey}}" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none"></canvas>
+    <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 52%, rgba(11,11,13,0) 55%, rgba(11,11,13,0.85) 100%)"></div>
+  </div>
+
+  <!-- Top bar -->
+  <header data-component="StudioBar" style="position:absolute;left:0;right:0;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:14px;padding:0 14px 0 18px;background:rgba(11,11,13,0.9);border-bottom:1px solid rgba(244,240,235,0.08)">
+    <a href="FLUX%20Landing.dc.html" aria-label="FLUX home" style="display:flex;align-items:flex-end;gap:7px;flex:none">
+      <img src="assets/brand/flux-symbol-light.svg" alt="" style="width:28px;height:28px;display:block">
+      <img src="assets/brand/flux-wordmark-light.svg" alt="FLUX" style="height:15px;width:auto;display:block;margin-bottom:5px">
+    </a>
+    <span style="display:{{studioLblShow}};font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#8C877F;padding-top:3px">Studio</span>
+    <span aria-hidden="true" style="width:1px;height:22px;background:rgba(244,240,235,0.14)"></span>
+    <div style="position:relative">
+      <button type="button" onClick="{{toggleLib}}" aria-expanded="{{libOpenStr}}" aria-haspopup="dialog" style="height:36px;max-width:{{scnMaxW}};display:flex;align-items:center;gap:10px;padding:0 10px;background:transparent;border:1px solid rgba(244,240,235,0.14);border-radius:3px;cursor:pointer" style-hover="border-color:rgba(244,240,235,0.4)">
+        <span style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{scenarioName}}</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:{{dirtyColor}}">{{dirtyLabel}}</span>
+        <span aria-hidden="true" style="font-size:10px;color:#8C877F">▾</span>
+      </button>
+    </div>
+
+    <sc-if value="{{isWide}}" hint-placeholder-val="{{ true }}">
+      <nav role="tablist" aria-label="Workspace mode" style="position:{{navPos}};left:50%;top:0;height:56px;transform:{{navTf}};display:flex;align-items:stretch;gap:2px;margin-left:{{navML}}">
+        <sc-for list="{{modes}}" as="m" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{m.selected}}" onClick="{{m.pick}}" title="{{m.title}}" style="position:relative;display:flex;align-items:center;gap:8px;padding:0 {{modePad}};background:transparent;border:0;cursor:pointer;color:{{m.color}};transition:color .2s" style-hover="color:#F4F0EB">
+            <span style="display:{{numShow}};font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8C877F">{{m.n}}</span>
+            <span style="font-size:14px;font-weight:600;letter-spacing:-0.005em">{{m.label}}</span>
+            <span aria-hidden="true" style="position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:#F4F0EB;transform:scaleX({{m.bar}});transition:transform .35s cubic-bezier(.2,.7,.2,1)"></span>
+          </button>
+        </sc-for>
+      </nav>
+    </sc-if>
+
+    <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+      <div role="group" aria-label="View" style="display:flex;border:1px solid rgba(244,240,235,0.16);border-radius:3px;overflow:hidden">
+        <sc-for list="{{views}}" as="v" hint-placeholder-count="2">
+          <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" title="{{v.title}}" style="height:34px;padding:0 12px;background:{{v.bg}};color:{{v.c}};border:0;font-size:13px;font-weight:500;cursor:pointer">{{v.label}}</button>
+        </sc-for>
+      </div>
+      <sc-for list="{{toggles}}" as="t" hint-placeholder-count="3">
+        <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" title="{{t.title}}" style="height:36px;padding:0 11px;display:flex;align-items:center;gap:7px;background:{{t.bg}};color:{{t.c}};border:1px solid {{t.border}};border-radius:3px;font-size:13px;font-weight:500;cursor:pointer">
+          <span aria-hidden="true" style="width:7px;height:7px;border-radius:{{t.dotR}};background:{{t.dot}}"></span>{{t.label}}<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8C877F">{{t.key}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </header>
+
+  <!-- Scenario library -->
+  <sc-if value="{{libOpen}}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="Scenario library" data-component="ScenarioLibrary" style="position:absolute;z-index:30;top:62px;left:{{libLeft}};width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:#111114;border:1px solid rgba(244,240,235,0.16);box-shadow:0 24px 60px rgba(0,0,0,0.5)">
+      <div style="padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(244,240,235,0.08)">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Scenarios</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8C877F">All data synthetic</span>
+      </div>
+      <div style="padding:6px 0">
+        <sc-for list="{{builtins}}" as="s" hint-placeholder-count="6">
+          <button type="button" onClick="{{s.load}}" aria-current="{{s.current}}" style="width:100%;display:grid;grid-template-columns:10px minmax(0,1fr);gap:12px;padding:10px 16px;background:{{s.bg}};border:0;text-align:left;cursor:pointer" style-hover="background:rgba(244,240,235,0.04)">
+            <span aria-hidden="true" style="width:6px;height:6px;margin-top:7px;background:{{s.dot}}"></span>
+            <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{s.name}}</span><span style="font-size:13px;line-height:1.4;color:#B8B2AA">{{s.desc}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="padding:10px 16px 6px;border-top:1px solid rgba(244,240,235,0.08);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Saved on this device</div>
+      <sc-if value="{{noSaved}}" hint-placeholder-val="{{ true }}"><p style="margin:0;padding:4px 16px 12px;font-size:13px;color:#8C877F">Nothing saved yet. Save keeps a copy in this browser.</p></sc-if>
+      <sc-for list="{{saved}}" as="s" hint-placeholder-count="0">
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 10px 6px 16px;background:{{s.bg}}">
+          <sc-if value="{{s.renaming}}" hint-placeholder-val="{{ false }}">
+            <input value="{{s.draft}}" onChange="{{s.onDraft}}" onKeyDown="{{s.onKey}}" onBlur="{{s.commit}}" aria-label="Scenario name" style="flex:1;min-width:0;height:32px;padding:0 8px;background:#0B0B0D;border:1px solid rgba(244,240,235,0.4);border-radius:3px;font-size:14px">
+          </sc-if>
+          <sc-if value="{{s.notRenaming}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{s.load}}" style="flex:1;min-width:0;height:32px;background:transparent;border:0;text-align:left;cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{s.name}}</button>
+          </sc-if>
+          <button type="button" onClick="{{s.rename}}" style="height:28px;padding:0 8px;background:transparent;border:1px solid rgba(244,240,235,0.14);border-radius:3px;font-size:12px;color:#B8B2AA;cursor:pointer">Rename</button>
+          <button type="button" onClick="{{s.dup}}" style="height:28px;padding:0 8px;background:transparent;border:1px solid rgba(244,240,235,0.14);border-radius:3px;font-size:12px;color:#B8B2AA;cursor:pointer">Duplicate</button>
+          <button type="button" onClick="{{s.del}}" aria-label="Delete {{s.name}}" style="width:28px;height:28px;background:transparent;border:1px solid rgba(244,240,235,0.14);border-radius:3px;font-size:13px;color:#B8B2AA;cursor:pointer">×</button>
+        </div>
+      </sc-for>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 16px 16px;border-top:1px solid rgba(244,240,235,0.08);margin-top:6px">
+        <button type="button" onClick="{{saveScenario}}" style="height:34px;background:#F4F0EB;color:#0B0B0D;border:0;border-radius:3px;font-size:13px;font-weight:600;cursor:pointer">Save</button>
+        <button type="button" onClick="{{saveCopy}}" style="height:34px;background:transparent;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-size:13px;cursor:pointer">Save copy</button>
+        <button type="button" onClick="{{resetScenario}}" style="height:34px;background:transparent;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-size:13px;cursor:pointer">Reset</button>
+        <button type="button" onClick="{{exportJson}}" style="height:34px;background:transparent;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-size:13px;cursor:pointer">Export JSON</button>
+        <label style="height:34px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-size:13px;cursor:pointer">Import<input type="file" accept="application/json,.json" onChange="{{importJson}}" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+        <button type="button" onClick="{{newBlank}}" style="height:34px;background:transparent;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-size:13px;cursor:pointer">New</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Model tool rail -->
+  <sc-if value="{{showRail}}" hint-placeholder-val="{{ false }}">
+    <div role="toolbar" aria-label="Network builder" data-component="BuilderRail" style="position:absolute;z-index:15;left:{{railLeft}};top:{{railTop}};transform:{{railTf}};display:flex;flex-direction:{{railDir}};gap:4px;padding:6px;background:#111114;border:1px solid rgba(244,240,235,0.12)">
+      <sc-for list="{{tools}}" as="t" hint-placeholder-count="5">
+        <button type="button" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" title="{{t.title}}" style="position:relative;width:44px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:{{t.bg}};color:{{t.c}};border:0;border-radius:3px;cursor:pointer">
+          <span aria-hidden="true" style="font-size:16px;line-height:1">{{t.icon}}</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.04em">{{t.short}}</span>
+        </button>
+      </sc-for>
+      <span aria-hidden="true" style="width:{{railSepW}};height:{{railSepH}};background:rgba(244,240,235,0.12);margin:3px"></span>
+      <button type="button" onClick="{{undo}}" disabled="{{undoDisabled}}" title="Undo (Ctrl+Z)" style="width:44px;height:36px;background:transparent;border:0;border-radius:3px;cursor:pointer;color:{{undoC}};font-size:15px">↶</button>
+      <button type="button" onClick="{{redo}}" disabled="{{redoDisabled}}" title="Redo (Ctrl+Shift+Z)" style="width:44px;height:36px;background:transparent;border:0;border-radius:3px;cursor:pointer;color:{{redoC}};font-size:15px">↷</button>
+      <button type="button" onClick="{{clearNet}}" title="Clear network" style="width:44px;height:36px;background:transparent;border:0;border-radius:3px;cursor:pointer;color:#B8B2AA;font-family:'IBM Plex Mono',monospace;font-size:9px">CLEAR</button>
+    </div>
+  </sc-if>
+
+  <!-- Mode panel -->
+  <aside aria-label="{{panelTitle}}" data-component="ModePanel" style="position:absolute;z-index:14;right:{{panelRight}};top:{{panelTop}};bottom:{{panelBottom}};left:{{panelLeft}};width:{{panelW}};max-height:{{panelMaxH}};overflow:auto;background:#111114;border:1px solid rgba(244,240,235,0.12);display:{{panelShow}};flex-direction:column">
+    <div style="padding:16px 18px 14px;border-bottom:1px solid rgba(244,240,235,0.08)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#8C877F">{{panelKicker}}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8C877F">{{panelKey}}</span></div>
+      <div style="margin-top:8px;font-family:'Funnel Display',sans-serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1.15">{{panelTitle}}</div>
+      <p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#B8B2AA;text-wrap:pretty">{{panelLead}}</p>
+    </div>
+
+    <sc-if value="{{isModel}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;gap:10px;align-items:flex-start"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#F4F0EB;padding:2px 6px;border:1px solid rgba(244,240,235,0.3);border-radius:3px">{{toolKey}}</span><span style="font-size:14px;line-height:1.5;color:#F4F0EB">{{toolHint}}</span></div>
+        <div style="font-size:13px;line-height:1.5;color:#8C877F">Drag empty ground to pan · Shift-drag to orbit · Scroll to zoom</div>
+      </div>
+      <div style="padding:0 18px 18px">
+        <button type="button" onClick="{{goSolve}}" disabled="{{solveDisabled}}" style="width:100%;height:44px;background:#F4F0EB;color:#0B0B0D;border:0;border-radius:3px;font-size:15px;font-weight:600;cursor:pointer;opacity:{{solveOp}}">Solve network →</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSolveLike}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:16px 18px;border-bottom:1px solid rgba(244,240,235,0.08)">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Roads determined</div>
+        <div style="margin-top:4px;display:flex;align-items:baseline;gap:8px;font-family:'Funnel Display',sans-serif;font-weight:600;letter-spacing:-0.04em;line-height:1">
+          <span style="font-size:64px;color:{{detColor}};font-variant-numeric:tabular-nums">{{detCount}}</span><span style="font-size:22px;color:#8C877F">of {{roadCount}}</span>
+        </div>
+        <div aria-hidden="true" style="margin-top:12px;display:flex;gap:3px">
+          <sc-for list="{{detBars}}" as="b" hint-placeholder-count="6"><span style="flex:1;height:5px;background:{{b.c}};transition:background .5s"></span></sc-for>
+        </div>
+        <p style="margin:14px 0 0;font-size:14px;line-height:1.55;color:#F4F0EB;text-wrap:pretty">{{summaryText}}</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isDiscover}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px">
+        <sc-if value="{{noCandidates}}" hint-placeholder-val="{{ false }}"><p style="margin:0;font-size:14px;line-height:1.5;color:#B8B2AA">{{noCandText}}</p></sc-if>
+        <sc-for list="{{candidates}}" as="c" hint-placeholder-count="0">
+          <button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:12px;background:{{c.bg}};border:1px solid {{c.border}};border-radius:3px;text-align:left;cursor:pointer">
+            <span style="font-size:14px;font-weight:600">Measure {{c.id}}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#86FF9A">+{{c.gain}} roads</span>
+            <span style="grid-column:1 / -1;font-size:12px;color:#B8B2AA">{{c.detail}}</span>
+          </button>
+        </sc-for>
+        <sc-if value="{{hasCand}}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:8px;padding:14px;border:1px dashed rgba(244,240,235,0.35);display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:13px;line-height:1.5;color:#B8B2AA">A suggestion is not a measurement. Nothing changes until you enter a reading for <strong style="color:#F4F0EB">{{candId}}</strong>.</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <div style="flex:1;display:flex;align-items:center;height:40px;border:1px solid rgba(244,240,235,0.3);border-radius:3px;padding:0 10px;gap:6px">
+                <input type="number" inputmode="numeric" min="0" value="{{candDraft}}" onChange="{{onCandDraft}}" onKeyDown="{{onCandKey}}" aria-label="Reading for {{candId}} in vehicles per hour" placeholder="veh/h" style="flex:1;min-width:0;background:transparent;border:0;outline:none;font-family:'IBM Plex Mono',monospace;font-size:15px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F">veh/h</span>
+              </div>
+              <button type="button" onClick="{{addCand}}" style="height:40px;padding:0 14px;background:#F4F0EB;color:#0B0B0D;border:0;border-radius:3px;font-size:14px;font-weight:600;cursor:pointer">Add reading</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#B8B2AA"><input type="checkbox" checked="{{candSynthetic}}" onChange="{{toggleCandSyn}}">Mark as synthetic</label>
+            <span style="font-size:12px;color:{{candMsgC}}">{{candMsg}}</span>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isBlackout}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:12px 18px 6px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Sensors</span>
+        <div role="group" aria-label="Compare" style="display:flex;border:1px solid rgba(244,240,235,0.16);border-radius:3px;overflow:hidden">
+          <sc-for list="{{compare}}" as="c" hint-placeholder-count="2"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="height:28px;padding:0 10px;background:{{c.bg}};color:{{c.c}};border:0;font-size:12px;cursor:pointer">{{c.label}}</button></sc-for>
+        </div>
+      </div>
+      <div style="padding:0 18px;display:flex;flex-direction:column">
+        <sc-if value="{{noSensors}}" hint-placeholder-val="{{ false }}"><p style="margin:6px 0;font-size:13px;color:#B8B2AA">No measurements in this network yet.</p></sc-if>
+        <sc-for list="{{sensors}}" as="s" hint-placeholder-count="2">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(244,240,235,0.08)">
+            <span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600"><span aria-hidden="true" style="width:9px;height:9px;background:{{s.dot}};border:1.5px solid {{s.dotB}}"></span>{{s.id}} <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:400;color:#B8B2AA">{{s.value}}</span></span>
+            <button type="button" role="switch" aria-checked="{{s.on}}" onClick="{{s.toggle}}" aria-label="Sensor {{s.id}}" style="width:44px;height:24px;padding:2px;background:{{s.track}};border:1px solid {{s.trackB}};border-radius:12px;cursor:pointer;display:flex;justify-content:{{s.justify}}"><span style="width:18px;height:18px;border-radius:50%;background:{{s.knob}}"></span></button>
+            <span style="grid-column:1 / -1;font-size:12px;line-height:1.45;color:{{s.noteC}}">{{s.note}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="padding:14px 18px 18px;display:flex;gap:8px">
+        <button type="button" onClick="{{restoreAll}}" style="height:36px;padding:0 12px;background:transparent;border:1px solid rgba(244,240,235,0.24);border-radius:3px;font-size:13px;cursor:pointer">Restore all sensors</button>
+        <button type="button" onClick="{{goDiscover}}" style="height:36px;padding:0 12px;background:transparent;border:1px solid rgba(244,240,235,0.24);border-radius:3px;font-size:13px;cursor:pointer">Find replacements</button>
+      </div>
+    </sc-if>
+  </aside>
+
+  <!-- Anchored inspector -->
+  <div ref="{{inspRef}}" data-component="AnchoredInspector" role="dialog" aria-label="{{inspAria}}" style="position:absolute;z-index:16;left:0;top:0;width:{{inspW}};display:{{inspShow}};background:#0E0E11;border:1px solid rgba(244,240,235,0.5);box-shadow:0 18px 50px rgba(0,0,0,0.55)">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px 14px 10px;border-bottom:1px solid rgba(244,240,235,0.08)">
+      <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:{{inspKickerC}}">{{inspKicker}}</span>
+        <span style="font-family:'Funnel Display',sans-serif;font-size:20px;font-weight:600;letter-spacing:-0.02em">{{inspTitle}}</span>
+      </div>
+      <button type="button" onClick="{{clearSel}}" aria-label="Close inspector" style="width:28px;height:28px;flex:none;background:transparent;border:0;color:#8C877F;cursor:pointer;font-size:16px">×</button>
+    </div>
+    <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:'Funnel Display',sans-serif;font-size:30px;font-weight:600;letter-spacing:-0.03em;color:{{inspValueC}}">{{inspValue}}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F">{{inspUnit}}</span></div>
+      <p style="margin:0;font-size:13px;line-height:1.55;color:#B8B2AA;text-wrap:pretty">{{inspExplain}}</p>
+      <div style="display:flex;flex-direction:column;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.6">
+        <sc-for list="{{inspFacts}}" as="f" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#8C877F">{{f.k}}</span><span style="color:{{f.c}};text-align:right">{{f.v}}</span></div></sc-for>
+      </div>
+
+      <sc-if value="{{inspEditRoad}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(244,240,235,0.08)">
+          <label style="display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:#8C877F">Name<input value="{{draftName}}" onChange="{{onDraftName}}" onBlur="{{commitName}}" onKeyDown="{{enterBlur}}" style="height:32px;padding:0 8px;background:#0B0B0D;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F4F0EB"></label>
+          <label style="display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:#8C877F">Reading<input type="number" min="0" value="{{draftMeas}}" placeholder="none" onChange="{{onDraftMeas}}" onBlur="{{commitMeas}}" onKeyDown="{{enterBlur}}" style="height:32px;padding:0 8px;background:#0B0B0D;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F4F0EB"></label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button type="button" onClick="{{reverseRoad}}" style="height:30px;padding:0 10px;background:transparent;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-size:12px;cursor:pointer">Reverse direction</button>
+            <button type="button" onClick="{{toggleMeas}}" style="height:30px;padding:0 10px;background:transparent;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-size:12px;cursor:pointer;display:{{measToggleShow}}">{{measToggleLabel}}</button>
+            <button type="button" onClick="{{removeMeas}}" style="height:30px;padding:0 10px;background:transparent;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-size:12px;cursor:pointer;display:{{measToggleShow}}">Remove reading</button>
+            <button type="button" onClick="{{deleteSel}}" style="height:30px;padding:0 10px;background:transparent;border:1px solid rgba(255,122,100,0.5);color:#FF7A64;border-radius:3px;font-size:12px;cursor:pointer">Delete road</button>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{inspEditNode}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(244,240,235,0.08)">
+          <label style="display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:#8C877F">Name<input value="{{draftName}}" onChange="{{onDraftName}}" onBlur="{{commitName}}" onKeyDown="{{enterBlur}}" style="height:32px;padding:0 8px;background:#0B0B0D;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F4F0EB"></label>
+          <label style="display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:#8C877F">Inflow<input type="number" min="0" value="{{draftIn}}" placeholder="0" onChange="{{onDraftIn}}" onBlur="{{commitIn}}" onKeyDown="{{enterBlur}}" style="height:32px;padding:0 8px;background:#0B0B0D;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F4F0EB"></label>
+          <label style="display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:#8C877F">Outflow<input type="number" min="0" value="{{draftOut}}" placeholder="0" onChange="{{onDraftOut}}" onBlur="{{commitOut}}" onKeyDown="{{enterBlur}}" style="height:32px;padding:0 8px;background:#0B0B0D;border:1px solid rgba(244,240,235,0.22);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F4F0EB"></label>
+          <button type="button" onClick="{{deleteSel}}" style="align-self:flex-start;height:30px;padding:0 10px;background:transparent;border:1px solid rgba(255,122,100,0.5);color:#FF7A64;border-radius:3px;font-size:12px;cursor:pointer">Delete junction</button>
+        </div>
+      </sc-if>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:2px">
+        <button type="button" onClick="{{openEvidence}}" style="height:30px;padding:0 10px;background:transparent;border:1px solid rgba(244,240,235,0.3);border-radius:3px;font-size:12px;cursor:pointer">View evidence</button>
+        <sc-if value="{{inspCanToggle}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{toggleMeas}}" style="height:30px;padding:0 10px;background:transparent;border:1px solid rgba(244,240,235,0.3);border-radius:3px;font-size:12px;cursor:pointer">{{measToggleLabel}}</button></sc-if>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overview HUD -->
+  <div data-component="NetworkOverview" aria-label="Network overview" style="position:absolute;z-index:12;left:{{hudLeft}};bottom:{{hudBottom}};display:{{hudShow}};flex-direction:column;gap:10px;padding:12px 14px;background:rgba(11,11,13,0.92);border:1px solid rgba(244,240,235,0.1);max-width:{{hudMaxW}}">
+    <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-family:'IBM Plex Mono',monospace;font-size:12px">
+      <sc-for list="{{hud}}" as="h" hint-placeholder-count="6"><span style="display:flex;gap:6px;white-space:nowrap"><span style="color:#8C877F">{{h.k}}</span><span style="color:{{h.c}}">{{h.v}}</span></span></sc-for>
+    </div>
+    <div style="display:{{legendShow}};flex-wrap:wrap;gap:6px 14px;font-size:11px;color:#B8B2AA;padding-top:8px;border-top:1px solid rgba(244,240,235,0.08)">
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:3px;background:#86FF9A"></span>■ measured</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:0;border-top:3px dashed #86FF9A"></span>= calculated</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:0;border-top:3px dotted #86FF9A"></span>≥0 forced</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:0;border-top:2px dashed #FFC857"></span>? unresolved</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;height:3px;background:#FF7A64"></span>! conflict / infeasible</span>
+      <span style="display:flex;align-items:center;gap:6px;color:#8C877F"><span style="width:10px;height:10px;background:#24242A;border:1px solid rgba(244,240,235,0.1)"></span>blocks: context only · dots: illustrative</span>
+    </div>
+  </div>
+
+  <!-- Camera controls -->
+  <div role="group" aria-label="Camera" data-component="CameraControls" style="position:absolute;z-index:12;left:{{camLeft}};top:{{camTop}};display:flex;flex-direction:row;gap:4px">
+    <sc-for list="{{camButtons}}" as="b" hint-placeholder-count="5">
+      <button type="button" onClick="{{b.go}}" aria-label="{{b.aria}}" title="{{b.aria}}" style="width:36px;height:36px;background:#111114;border:1px solid rgba(244,240,235,0.14);border-radius:3px;cursor:pointer;font-size:14px;color:#B8B2AA" style-hover="border-color:#F4F0EB;color:#F4F0EB">{{b.label}}</button>
+    </sc-for>
+  </div>
+
+  <!-- Guide -->
+  <div data-component="FluxGuide" style="position:absolute;z-index:13;right:{{guideRight}};bottom:{{guideBottom}};display:flex;align-items:flex-end;gap:10px;max-width:{{guideMaxW}}">
+    <sc-if value="{{guideOpen}}" hint-placeholder-val="{{ true }}">
+      <div aria-live="polite" style="flex:1;min-width:0;padding:12px 14px;background:#17171B;border:1px solid rgba(244,240,235,0.14);display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#8C877F"><span>Guide</span><button type="button" onClick="{{toggleGuide}}" aria-label="Hide guide" style="background:transparent;border:0;padding:0;color:#8C877F;cursor:pointer;font-size:13px">–</button></div>
+        <span style="font-size:14px;line-height:1.5;color:#F4F0EB;text-wrap:pretty">{{guideText}}</span>
+        <sc-if value="{{guideHasAction}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{guideAction}}" style="align-self:flex-start;height:30px;padding:0 10px;background:transparent;border:1px solid rgba(244,240,235,0.35);border-radius:3px;font-size:13px;cursor:pointer">{{guideActionLabel}}</button></sc-if>
+      </div>
+    </sc-if>
+    <button type="button" onClick="{{toggleGuide}}" aria-label="{{guideBtnAria}}" data-layer="GuideCharacter" style="flex:none;position:relative;width:60px;height:60px;padding:0;border-radius:50%;overflow:hidden;border:1px solid rgba(244,240,235,0.25);background:#D9D9DB;cursor:pointer;transform:translateY({{guideBounce}}px);transition:transform .35s cubic-bezier(.3,1.6,.5,1)">
+      <img src="{{guideImg}}" alt="" style="position:absolute;left:-30%;top:-14%;width:160%;height:auto;display:block">
+      <span aria-hidden="true" style="position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;background:{{guideMoodC}};border:1.5px solid #0B0B0D"></span>
+    </button>
+  </div>
+
+  <!-- Evidence drawer -->
+  <section aria-label="Mathematical evidence" data-component="EvidenceDrawer" style="position:absolute;z-index:18;left:0;right:0;bottom:0;height:{{evH}};transform:translateY({{evY}});transition:transform .45s cubic-bezier(.2,.7,.2,1);background:#0E0E11;border-top:1px solid rgba(244,240,235,0.16);display:flex;flex-direction:column;visibility:{{evVis}}">
+    <div style="display:flex;align-items:center;gap:4px;padding:0 10px 0 18px;height:46px;border-bottom:1px solid rgba(244,240,235,0.08);flex:none;overflow-x:auto">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#8C877F;margin-right:14px;white-space:nowrap">Evidence</span>
+      <div role="tablist" aria-label="Evidence" style="display:flex;gap:2px">
+        <sc-for list="{{evTabs}}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="height:46px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid {{t.bar}};color:{{t.c}};font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap">{{t.label}}</button></sc-for>
+      </div>
+      <span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F;white-space:nowrap;padding:0 10px">{{evMeta}}</span>
+      <button type="button" onClick="{{closeEvidence}}" aria-label="Close evidence" style="width:32px;height:32px;flex:none;background:transparent;border:0;color:#B8B2AA;cursor:pointer;font-size:16px">×</button>
+    </div>
+    <div style="flex:1;min-height:0;overflow:auto;padding:18px">
+      <sc-if value="{{evSummary}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;gap:24px 40px">
+          <div style="flex:1 1 320px;max-width:520px;display:flex;flex-direction:column;gap:12px">
+            <span style="font-family:'Funnel Display',sans-serif;font-size:22px;font-weight:600;letter-spacing:-0.02em">{{evHeadline}}</span>
+            <p style="margin:0;font-size:15px;line-height:1.6;color:#B8B2AA;text-wrap:pretty">{{summaryText}}</p>
+            <sc-if value="{{hasSelExplain}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px 14px;border-left:2px solid #F4F0EB;background:#111114;font-size:14px;line-height:1.6;color:#F4F0EB;text-wrap:pretty">{{selExplain}}</p></sc-if>
+          </div>
+          <div style="flex:2 1 420px;min-width:0">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <caption style="text-align:left;padding-bottom:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Every road</caption>
+              <thead><tr style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F;text-align:left"><th scope="col" style="padding:6px 8px 6px 0;font-weight:400">Road</th><th scope="col" style="padding:6px 8px;font-weight:400">From → to</th><th scope="col" style="padding:6px 8px;font-weight:400">Status</th><th scope="col" style="padding:6px 8px;font-weight:400;text-align:right">veh/h</th><th scope="col" style="padding:6px 0 6px 8px;font-weight:400">Range / relation</th></tr></thead>
+              <tbody>
+                <sc-for list="{{roadRows}}" as="r" hint-placeholder-count="6">
+                  <tr style="border-top:1px solid rgba(244,240,235,0.07);background:{{r.bg}}">
+                    <th scope="row" style="padding:0;text-align:left"><button type="button" onClick="{{r.pick}}" style="height:34px;padding:0 8px 0 0;background:transparent;border:0;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;cursor:pointer;color:#F4F0EB;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,240,235,0.3)">{{r.id}}</button></th>
+                    <td style="padding:6px 8px;font-family:'IBM Plex Mono',monospace;color:#B8B2AA">{{r.fromTo}}</td>
+                    <td style="padding:6px 8px;color:{{r.c}}">{{r.glyph}} {{r.status}}</td>
+                    <td style="padding:6px 8px;text-align:right;font-family:'IBM Plex Mono',monospace;color:{{r.c}}">{{r.value}}</td>
+                    <td style="padding:6px 0 6px 8px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#B8B2AA">{{r.extra}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{evEquations}}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px">
+          <sc-for list="{{eqRows}}" as="e" hint-placeholder-count="6">
+            <div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid {{e.border}};background:{{e.bg}}">
+              <span style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F"><span>R{{e.n}} · {{e.label}}</span><span style="color:{{e.tagC}}">{{e.tag}}</span></span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:{{e.c}}">{{e.eq}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin:14px 0 0;font-size:13px;line-height:1.55;color:#8C877F;max-width:720px">Each junction: what enters equals what leaves, including external inflow and outflow. Each active sensor adds one equation fixing its road.</p>
+      </sc-if>
+      <sc-if value="{{evMatrix}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-start">
+          <div style="overflow-x:auto;max-width:100%">
+            <table style="border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:13px">
+              <thead><tr><th scope="col" style="padding:6px 10px 6px 0;text-align:left;font-weight:400;color:#8C877F;font-size:11px">A x = b</th>
+                <sc-for list="{{mCols}}" as="c" hint-placeholder-count="6"><th scope="col" style="width:48px;padding:6px 0;font-weight:500;color:{{c.c}};border-bottom:1px solid rgba(244,240,235,0.2);background:{{c.bg}}">{{c.id}}</th></sc-for>
+                <th scope="col" style="width:64px;padding:6px 0;font-weight:400;color:#8C877F;border-bottom:1px solid rgba(244,240,235,0.2);border-left:1px solid rgba(244,240,235,0.2)">b</th></tr></thead>
+              <tbody>
+                <sc-for list="{{mRows}}" as="row" hint-placeholder-count="6">
+                  <tr><th scope="row" style="padding:0 10px 0 0;height:34px;text-align:left;font-weight:400;color:{{row.c}};white-space:nowrap">{{row.label}}</th>
+                    <sc-for list="{{row.cells}}" as="cell" hint-placeholder-count="6"><td style="text-align:center;color:{{cell.c}};background:{{cell.bg}}">{{cell.v}}</td></sc-for>
+                    <td style="text-align:right;padding-right:6px;color:#F4F0EB;border-left:1px solid rgba(244,240,235,0.2)">{{row.b}}</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55;color:#B8B2AA">
+            <sc-for list="{{matrixFacts}}" as="f" hint-placeholder-count="4"><div style="display:flex;justify-content:space-between;gap:16px;padding-bottom:8px;border-bottom:1px solid rgba(244,240,235,0.08)"><span>{{f.k}}</span><span style="font-family:'IBM Plex Mono',monospace;color:{{f.c}}">{{f.v}}</span></div></sc-for>
+            <p style="margin:0;font-size:13px;color:#8C877F">Rows are junctions and sensors, columns are roads. +1 leaves a junction, −1 enters it. A unique answer needs rank equal to the number of roads.</p>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{evSteps}}" hint-placeholder-val="{{ false }}">
+        <ol style="margin:0;padding:0;list-style:none;columns:2 320px;column-gap:32px;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.9;color:#B8B2AA">
+          <sc-for list="{{stepRows}}" as="s" hint-placeholder-count="6"><li style="break-inside:avoid"><span style="color:#8C877F;display:inline-block;width:34px">{{s.n}}</span>{{s.t}}</li></sc-for>
+        </ol>
+        <p style="margin:14px 0 0;font-size:13px;color:#8C877F">Gauss–Jordan elimination with partial pivoting on [A | b]. Rows refer to the order shown in Equations.</p>
+      </sc-if>
+      <sc-if value="{{evFeas}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-wrap:wrap;gap:24px 40px">
+          <div style="flex:1 1 320px;max-width:520px;display:flex;flex-direction:column;gap:10px">
+            <span style="font-family:'Funnel Display',sans-serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:{{feasC}}">{{feasHeadline}}</span>
+            <p style="margin:0;font-size:14px;line-height:1.6;color:#B8B2AA;text-wrap:pretty">{{feasText}}</p>
+            <sc-for list="{{conflictRows}}" as="c" hint-placeholder-count="0"><div style="padding:10px 12px;border:1px solid rgba(255,122,100,0.5);font-size:13px;line-height:1.5;color:#F4F0EB">{{c}}</div></sc-for>
+          </div>
+          <div style="flex:1 1 320px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-content:start">
+            <sc-for list="{{feasRows}}" as="f" hint-placeholder-count="6"><div style="padding:8px 10px;border:1px solid rgba(244,240,235,0.1);font-family:'IBM Plex Mono',monospace;font-size:12px;display:flex;justify-content:space-between;gap:8px"><span style="color:#F4F0EB">{{f.id}}</span><span style="color:{{f.c}}">{{f.v}}</span></div></sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+
+  <!-- Mobile mode bar -->
+  <sc-if value="{{isNarrow}}" hint-placeholder-val="{{ false }}">
+    <nav role="tablist" aria-label="Workspace mode" style="position:absolute;z-index:21;left:0;right:0;bottom:0;height:60px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0B0B0D;border-top:1px solid rgba(244,240,235,0.12)">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="4">
+        <button type="button" role="tab" aria-selected="{{m.selected}}" onClick="{{m.pick}}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;border-top:2px solid {{m.top}};color:{{m.color}};cursor:pointer"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8C877F">{{m.n}}</span><span style="font-size:13px;font-weight:600">{{m.label}}</span></button>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+  <!-- Toast -->
+  <div role="status" aria-live="polite" style="position:absolute;z-index:40;left:50%;top:72px;transform:translate(-50%,{{toastY}}px);opacity:{{toastOp}};transition:opacity .3s,transform .3s;padding:8px 14px;background:#F4F0EB;color:#0B0B0D;font-size:13px;font-weight:500;pointer-events:none;white-space:nowrap">{{toast}}</div>
+
+  <!-- Entry -->
+  <div aria-hidden="{{introHidden}}" data-layer="StudioEntry" style="position:absolute;inset:0;z-index:50;background:#0B0B0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:{{introOp}};pointer-events:{{introPE}};transition:opacity .7s ease">
+    <div style="display:flex;align-items:flex-end;gap:12px"><img src="assets/brand/flux-symbol-light.svg" alt="" style="width:56px;height:56px"><img src="assets/brand/flux-wordmark-light.svg" alt="" style="height:30px;margin-bottom:10px"></div>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:#B8B2AA">Studio · entering the network</span>
+    <button type="button" onClick="{{skipIntro}}" style="margin-top:8px;height:34px;padding:0 14px;background:transparent;border:1px solid rgba(244,240,235,0.25);border-radius:3px;font-size:13px;color:#B8B2AA;cursor:pointer">Skip</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+/* FLUX Studio — app shell. Solver + renderer are separate ES modules (studio/solver.js, studio/renderer.js). */
+const INK='#F4F0EB',INK2='#B8B2AA',INK3='#8C877F',GREEN='#86FF9A',AMBER='#FFC857',CORAL='#FF7A64';
+const LS_SAVED='flux.studio.scenarios', LS_VISITED='flux.studio.visited';
+const corridor=(meas)=>({nodes:[{id:'A',x:-360,y:0,inflow:900,outflow:0},{id:'N',x:0,y:-210},{id:'C',x:0,y:0},{id:'S',x:0,y:210},{id:'B',x:360,y:0,inflow:0,outflow:900}],
+  edges:[{id:'n1',from:'A',to:'N'},{id:'n2',from:'N',to:'B'},{id:'c1',from:'A',to:'C'},{id:'c2',from:'C',to:'B'},{id:'s1',from:'A',to:'S'},{id:'s2',from:'S',to:'B'}],measurements:meas});
+const M=(v,a=true,s=true)=>({value:v,active:a,synthetic:s});
+const BUILTINS=[
+  {id:'demo',name:'Three corridors',desc:'Two sensors, six roads. Fully observable.',dot:GREEN,net:corridor({n1:M(260),c1:M(340)})},
+  {id:'blackout',name:'Central sensor offline',desc:'c1 switched off. Central and south share 640 veh/h.',dot:AMBER,net:corridor({n1:M(260),c1:M(340,false)})},
+  {id:'infeasible',name:'Impossible reading',desc:'Central reads 700, so the south would need −60.',dot:CORAL,net:corridor({n1:M(260),c1:M(700)})},
+  {id:'conflict',name:'Conflicting readings',desc:'Three readings that do not add up to 900.',dot:CORAL,net:corridor({n1:M(260),c1:M(340),s1:M(250)})},
+  {id:'forced',name:'Forced to zero',desc:'North carries all 900. Central and south can only be 0.',dot:GREEN,net:corridor({n1:M(900),c1:M(340,false)})},
+  {id:'market',name:'Market district',desc:'Six roads, boundary flows only. Ranges, no answers.',dot:AMBER,net:{nodes:[{id:'W1',x:-330,y:-140,inflow:500},{id:'W2',x:-330,y:140,inflow:400},{id:'M1',x:0,y:-140},{id:'M2',x:0,y:140},{id:'E1',x:330,y:-140,outflow:450},{id:'E2',x:330,y:140,outflow:450}],
+    edges:[{id:'a1',from:'W1',to:'M1'},{id:'a2',from:'W2',to:'M2'},{id:'v1',from:'M1',to:'M2'},{id:'b1',from:'M1',to:'E1'},{id:'b2',from:'M2',to:'E2'},{id:'v2',from:'E1',to:'E2'}],measurements:{}}},
+  {id:'blank',name:'Blank network',desc:'Start from nothing.',dot:INK3,net:{nodes:[],edges:[],measurements:{}}}];
+const MODES=[['model','Model','Build and edit the network'],['solve','Solve','See what the measurements reveal'],['discover','Discover','Where would one more sensor help?'],['blackout','Blackout','Switch sensors off and compare']];
+const TOOLS=[['select','Select','↖','V','Select, move junctions, inspect.'],['junction','Junction','◻','J','Click the ground to place a junction.'],['road','Road','→','R','Click a junction, then another. The road runs from the first to the second.'],['measure','Measure','■','M','Click a road to enter a known traffic reading.'],['delete','Delete','×','D','Click a junction or road to delete it.']];
+const STATUS_LABEL={measured:'Measured',inferred:'Calculated',forced:'Forced by x ≥ 0',unresolved:'Unresolved',conflict:'Conflicting',infeasible:'Infeasible',unsolved:'Not solved'};
+const GL={unsolved:'·',measured:'■',inferred:'=',forced:'≥0',unresolved:'?',conflict:'!',infeasible:'!'};
+const statusColor=s=>s==='unresolved'?AMBER:(s==='conflict'||s==='infeasible')?CORAL:(s==='measured'||s==='inferred'||s==='forced')?GREEN:INK2;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const nid=(net,pre)=>{let i=1; const ids=new Set([...net.nodes.map(n=>n.id),...net.edges.map(e=>e.id)]); while(ids.has(pre+i)) i++; return pre+i;};
+
+class Component extends DCLogic {
+  state={ready:false,mode:'solve',view:'spatial',tool:'select',lens:false,evidence:false,evTab:'summary',guideOpen:true,libOpen:false,
+    sel:null,net:clone(BUILTINS[0].net),scenarioId:'demo',scenarioName:'Three corridors',builtinId:'demo',dirty:false,saved:[],renaming:null,renameDraft:'',
+    hist:0,vw:1440,vh:900,drafts:{},cand:null,candDraft:'',candSyn:true,candMsg:'',compare:'now',solvedAt:0,toast:'',toastOn:false,intro:true,introDone:false,bounce:0};
+  canvasRef=React.createRef(); inspRef=React.createRef();
+  past=[]; future=[]; cam={yaw:-0.42,pitch:86,zoom:0.5,tx:0,ty:0,ox:0,oy:0}; camT={yaw:-0.42,pitch:52,zoom:1,tx:0,ty:0,ox:0,oy:0}; fit=1;
+  hover=null; pointers=new Map(); drag=null; lensPos={x:null,y:null}; resCache={}; city=null; cityKey='';
+  rm(){ return typeof matchMedia!=='undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  async componentDidMount(){
+    const base=new URL('.',document.baseURI).href;
+    const [S,R]=await Promise.all([import(base+'studio/solver.js'),import(base+'studio/renderer.js')]);
+    this.S=S; this.R=R;
+    let saved=[]; try{ saved=JSON.parse(localStorage.getItem(LS_SAVED)||'[]'); }catch(e){}
+    let visited=false; try{ visited=!!localStorage.getItem(LS_VISITED); localStorage.setItem(LS_VISITED,'1'); }catch(e){}
+    this.introStart=performance.now()-(visited||this.rm()?1100:0);
+    this.setState({ready:true,saved,solvedAt:performance.now()+(visited?0:900)});
+    setTimeout(()=>this.setState({intro:false}),visited||this.rm()?250:1250);
+    setTimeout(()=>this.setState({introDone:true}),visited||this.rm()?900:2000);
+    const cv=this.canvasRef.current; this.ctx=cv.getContext('2d');
+    this.onResize=()=>{ const r=cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1); cv.width=r.width*d; cv.height=r.height*d; this.dpr=d; this.W=r.width; this.H=r.height;
+      this.fit=Math.min(r.width/1120,(r.height-60)/720); if(!this.fitInit){ this.fitInit=true; this.cam.zoom=this.fit*0.55; this.camT.zoom=this.fit; } this.setState({vw:window.innerWidth,vh:window.innerHeight}); };
+    this.onResize(); window.addEventListener('resize',this.onResize);
+    cv.addEventListener('pointerdown',this.pDown); window.addEventListener('pointermove',this.pMove); window.addEventListener('pointerup',this.pUp); window.addEventListener('pointercancel',this.pUp);
+    cv.addEventListener('wheel',this.onWheel,{passive:false}); cv.addEventListener('pointerleave',()=>{ this.hover=null; this.lensPos={x:null,y:null}; });
+    cv.addEventListener('contextmenu',e=>e.preventDefault());
+    this.onKey=e=>this.key(e); window.addEventListener('keydown',this.onKey);
+    const loop=(now)=>{ this.frame(now); this.raf=requestAnimationFrame(loop); }; this.raf=requestAnimationFrame(loop);
+  }
+  componentWillUnmount(){ cancelAnimationFrame(this.raf); window.removeEventListener('resize',this.onResize); window.removeEventListener('pointermove',this.pMove); window.removeEventListener('pointerup',this.pUp); window.removeEventListener('keydown',this.onKey); }
+
+  /* ---------- model ---------- */
+  liveNet(){ return this.drag&&this.drag.net ? this.drag.net : this.state.net; }
+  result(net){ if(!this.S) return null; const k=JSON.stringify([net.nodes,net.edges,net.measurements]); if(!this.resCache[k]){ const ks=Object.keys(this.resCache); if(ks.length>40) this.resCache={}; this.resCache[k]=this.S.solve(net);} return this.resCache[k]; }
+  beforeNet(net){ const b=clone(net); Object.values(b.measurements||{}).forEach(m=>{m.active=true;}); return b; }
+  commit(net,msg){ this.past.push(JSON.stringify(this.state.net)); if(this.past.length>80) this.past.shift(); this.future=[];
+    this.setState(s=>({net,dirty:true,hist:s.hist+1,drafts:{}})); if(msg) this.flash(msg); }
+  undo(){ if(!this.past.length) return; this.future.push(JSON.stringify(this.state.net)); const n=JSON.parse(this.past.pop()); this.setState(s=>({net:n,hist:s.hist+1,dirty:true,drafts:{}})); this.flash('Undone'); }
+  redo(){ if(!this.future.length) return; this.past.push(JSON.stringify(this.state.net)); const n=JSON.parse(this.future.pop()); this.setState(s=>({net:n,hist:s.hist+1,dirty:true,drafts:{}})); }
+  flash(t){ clearTimeout(this.tT); this.setState({toast:t,toastOn:true}); this.tT=setTimeout(()=>this.setState({toastOn:false}),1800); }
+  setMode(m){ const p={mode:m,cand:null,candMsg:'',compare:'now'}; if(m!=='model') p.tool='select'; if((m==='solve'||m==='discover'||m==='blackout')&&this.state.mode==='model') p.solvedAt=performance.now(); this.setState(p); }
+  loadNet(net,meta){ this.past=[]; this.future=[]; this.setState(s=>({net:clone(net),sel:null,dirty:false,libOpen:false,hist:s.hist+1,drafts:{},cand:null,solvedAt:performance.now(),...meta})); this.camT={...this.camT,tx:0,ty:0,zoom:this.fit}; }
+  persist(saved){ try{ localStorage.setItem(LS_SAVED,JSON.stringify(saved)); }catch(e){} this.setState({saved}); }
+
+  /* ---------- camera + input ---------- */
+  proj(){ return this.R.projector(this.cam,this.W,this.H); }
+  pos(e){ const r=this.canvasRef.current.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+  pDown=(e)=>{
+    if(!this.R) return; const cv=this.canvasRef.current; cv.focus({preventScroll:true});
+    this.pointers.set(e.pointerId,this.pos(e)); if(this.pointers.size===2){ const [a,b]=[...this.pointers.values()]; this.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:this.camT.zoom}; this.drag=null; return; }
+    const [sx,sy]=this.pos(e); const S=this.sceneBase(); const hit=this.R.hitTest(S,sx,sy); const {U}=this.proj(); const w=U(sx,sy);
+    const s=this.state, tool=s.mode==='model'?s.tool:'select';
+    const orbit=e.button===2||e.shiftKey||e.altKey;
+    this.downAt={sx,sy,t:performance.now(),hit};
+    if(orbit){ this.drag={kind:'orbit',sx,sy,yaw:this.camT.yaw,pitch:this.camT.pitch}; return; }
+    if(tool==='junction' && !hit){ const net=clone(s.net); const id=nid(net,'J'); net.nodes.push({id,x:Math.round(w[0]),y:Math.round(w[1]),inflow:0,outflow:0}); this.commit(net,'Junction '+id+' added'); this.setState({sel:{type:'node',id}}); return; }
+    if(tool==='road'){ if(hit&&hit.type==='node'){ if(!this.pending){ this.pending=hit.id; this.forceUpdate(); } else if(this.pending!==hit.id){ const net=clone(s.net); if(net.edges.some(x=>x.from===this.pending&&x.to===hit.id)){ this.flash('That road already exists'); } else { const id=nid(net,'r'); net.edges.push({id,from:this.pending,to:hit.id}); this.commit(net,'Road '+id+' added'); this.setState({sel:{type:'edge',id}}); } this.pending=null; } } else { this.pending=null; this.forceUpdate(); this.drag={kind:'pan',sx,sy,tx:this.camT.tx,ty:this.camT.ty}; } return; }
+    if(tool==='delete' && hit){ this.deleteEntity(hit); return; }
+    if(tool==='measure' && hit && hit.type==='edge'){ this.select(hit); setTimeout(()=>{ const el=this.inspRef.current&&this.inspRef.current.querySelector('input[type=number]'); if(el) el.focus(); },120); return; }
+    if(hit && hit.type==='node' && s.mode==='model'){ this.drag={kind:'node',id:hit.id,net:clone(s.net),moved:false,sx,sy}; return; }
+    if(hit && hit.type==='edge' && s.mode==='blackout' && (s.net.measurements||{})[hit.id]){ this.toggleSensor(hit.id); this.select(hit); return; }
+    if(hit){ this.select(hit); return; }
+    this.drag={kind:'pan',sx,sy,tx:this.camT.tx,ty:this.camT.ty,click:true};
+  };
+  pMove=(e)=>{
+    if(!this.R||!this.W) return;
+    if(this.pointers.has(e.pointerId)) this.pointers.set(e.pointerId,this.pos(e));
+    if(this.pinch&&this.pointers.size===2){ const [a,b]=[...this.pointers.values()]; const d=Math.hypot(a[0]-b[0],a[1]-b[1]); this.camT.zoom=clamp(this.pinch.z*d/this.pinch.d,this.fit*0.45,this.fit*3.2); return; }
+    const [sx,sy]=this.pos(e); const inside=sx>=0&&sy>=0&&sx<=this.W&&sy<=this.H;
+    if(inside && e.target===this.canvasRef.current){ this.lensPos={x:sx,y:sy}; if(!this.drag) this.hover=this.R.hitTest(this.sceneBase(),sx,sy); }
+    const D=this.drag; if(!D) return;
+    if(D.kind==='pan'){ const z=this.cam.zoom, p=this.cam.pitch*Math.PI/180, sp=Math.sin(p), cy=Math.cos(this.cam.yaw), syw=Math.sin(this.cam.yaw);
+      const dx=(sx-D.sx)/z, dy=(sy-D.sy)/(z*sp); if(Math.abs(sx-D.sx)+Math.abs(sy-D.sy)>4) D.click=false;
+      this.camT.tx=D.tx-(dx*cy+dy*syw); this.camT.ty=D.ty-(-dx*syw+dy*cy); this.cam.tx=this.camT.tx; this.cam.ty=this.camT.ty; }
+    else if(D.kind==='orbit'){ this.camT.yaw=D.yaw+(sx-D.sx)*0.006; if(this.state.view==='spatial') this.camT.pitch=clamp(D.pitch-(sy-D.sy)*0.2,32,84); }
+    else if(D.kind==='node'){ if(Math.abs(sx-D.sx)+Math.abs(sy-D.sy)>3) D.moved=true; if(!D.moved) return; const w=this.proj().U(sx,sy); const n=D.net.nodes.find(q=>q.id===D.id); n.x=Math.round(clamp(w[0],-640,640)); n.y=Math.round(clamp(w[1],-420,420)); }
+  };
+  pUp=(e)=>{
+    this.pointers.delete(e.pointerId); if(this.pointers.size<2) this.pinch=null;
+    const D=this.drag; this.drag=null; if(!D) return;
+    if(D.kind==='node'){ if(D.moved){ this.commit(D.net); } else this.select({type:'node',id:D.id}); }
+    if(D.kind==='pan'&&D.click){ this.setState({sel:null}); this.pending=null; }
+  };
+  onWheel=(e)=>{ e.preventDefault(); this.camT.zoom=clamp(this.camT.zoom*Math.exp(-e.deltaY*0.0014),this.fit*0.45,this.fit*3.2); };
+  key(e){
+    const tag=(e.target.tagName||'').toLowerCase(); if(tag==='input'||tag==='textarea') return;
+    const s=this.state, k=e.key.toLowerCase();
+    if((e.metaKey||e.ctrlKey)&&k==='z'){ e.preventDefault(); e.shiftKey?this.redo():this.undo(); return; }
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    if(k==='escape'){ if(s.libOpen) this.setState({libOpen:false}); else if(s.sel) this.setState({sel:null}); else if(s.evidence) this.setState({evidence:false}); this.pending=null; return; }
+    if(['1','2','3','4'].includes(k)){ this.setMode(MODES[+k-1][0]); return; }
+    if(k==='l'){ this.setState(x=>({lens:!x.lens})); return; }
+    if(k==='e'){ this.setState(x=>({evidence:!x.evidence})); return; }
+    if(k==='t'){ this.setView(s.view==='spatial'?'schematic':'spatial'); return; }
+    if(s.mode==='model'){ const t=TOOLS.find(x=>x[3].toLowerCase()===k); if(t){ this.setState({tool:t[0]}); this.pending=null; return; }
+      if((k==='delete'||k==='backspace')&&s.sel){ this.deleteEntity(s.sel); return; } }
+  }
+  onCanvasKey(e){ const st={arrowleft:[-40,0],arrowright:[40,0],arrowup:[0,-40],arrowdown:[0,40]}[e.key.toLowerCase()]; if(st){ e.preventDefault(); this.camT.tx+=st[0]; this.camT.ty+=st[1]; }
+    if(e.key==='+'||e.key==='=') this.zoomBy(1.2); if(e.key==='-') this.zoomBy(1/1.2);
+    if(e.key==='Tab'||e.key==='Enter'){ /* list selection is in Evidence → Summary */ } }
+  zoomBy(f){ this.camT.zoom=clamp(this.camT.zoom*f,this.fit*0.45,this.fit*3.2); }
+  setView(v){ this.setState({view:v}); if(v==='schematic'){ this.camT.pitch=89.9; this.camT.yaw=0; } else { this.camT.pitch=52; this.camT.yaw=-0.42; } }
+  recenter(){ this.camT={...this.camT,tx:0,ty:0,zoom:this.fit}; }
+  select(hit){ this.setState({sel:hit,drafts:{}}); const net=this.state.net; let x=0,y=0;
+    if(hit.type==='node'){ const n=net.nodes.find(q=>q.id===hit.id); if(!n) return; x=n.x; y=n.y; } else { const e=net.edges.find(q=>q.id===hit.id); if(!e) return; const a=net.nodes.find(q=>q.id===e.from), b=net.nodes.find(q=>q.id===e.to); x=(a.x+b.x)/2; y=(a.y+b.y)/2; }
+    this.camT.tx=this.camT.tx*0.4+x*0.6; this.camT.ty=this.camT.ty*0.4+y*0.6; this.camT.zoom=Math.max(this.camT.zoom,this.fit*1.25); }
+  deleteEntity(hit){ const net=clone(this.state.net);
+    if(hit.type==='node'){ const gone=net.edges.filter(e=>e.from===hit.id||e.to===hit.id).map(e=>e.id); net.nodes=net.nodes.filter(n=>n.id!==hit.id); net.edges=net.edges.filter(e=>!gone.includes(e.id)); gone.forEach(id=>delete net.measurements[id]); this.commit(net,'Junction '+hit.id+' deleted'); }
+    else { net.edges=net.edges.filter(e=>e.id!==hit.id); delete net.measurements[hit.id]; this.commit(net,'Road '+hit.id+' deleted'); }
+    this.setState({sel:null}); }
+  toggleSensor(id){ const net=clone(this.state.net); const m=net.measurements[id]; if(!m) return; m.active=!m.active; this.commit(net,(m.active?'Sensor '+id+' restored':'Sensor '+id+' switched off')); this.setState({bounce:-6}); setTimeout(()=>this.setState({bounce:0}),360); }
+
+  /* ---------- per-frame ---------- */
+  look(res,mode,now){
+    const net=this.liveNet(); const order={}; net.edges.forEach((e,i)=>order[e.id]=i);
+    const before=mode==='blackout'?this.result(this.beforeNet(net)):null;
+    const showBefore=mode==='blackout'&&this.state.compare==='before';
+    const R=showBefore?before:res;
+    const cand=mode==='discover'&&this.state.cand&&res?res.recommendations.find(r=>r.id===this.state.cand):null;
+    const ghost=new Set(cand?cand.gainIds:[]);
+    return (id)=>{
+      const i=res?res.names.indexOf(id):-1;
+      if(mode==='model'||!R||i<0){ const m=(net.measurements||{})[id]; return m&&m.active?{status:'measured',value:+m.value}:{status:'unsolved',value:null}; }
+      const st=R.status[i]; const t=(now-this.state.solvedAt-order[id]*110)/500;
+      let lost=false; if(before&&!showBefore){ const bi=before.names.indexOf(id); lost=['measured','inferred','forced'].includes(before.status[bi])&&!['measured','inferred','forced'].includes(st); }
+      return {status:st,value:R.value[i],reveal:this.rm()?1:clamp(t,0.15,1),lost,ghost:ghost.has(id)};
+    };
+  }
+  sceneBase(){ const net=this.liveNet(); return {net,proj:this.proj(),W:this.W,H:this.H}; }
+  frame(now){
+    if(!this.R||!this.ctx||!this.W) return;
+    const rm=this.rm(), k=rm?1:0.14; const c=this.cam, t=this.camT;
+    const panelVis=this.W>=760&&this.state.mode!=='model'&&!(this.state.sel&&this.W<1280); t.ox=panelVis?-170:0; t.oy=this.state.evidence?-this.H*0.18:0;
+    ['yaw','pitch','zoom','tx','ty','ox','oy'].forEach(q=>{ c[q]+=(t[q]-c[q])*k; });
+    const net=this.liveNet(), s=this.state, mode=s.mode, res=mode==='model'?null:this.result(net), resAll=this.result(net);
+    const ck=JSON.stringify([net.nodes.map(n=>[n.x,n.y]),net.edges.map(e=>[e.from,e.to])]); if(ck!==this.cityKey){ this.city=this.R.genCity(net); this.cityKey=ck; }
+    const it=(now-this.introStart)/1000;
+    const alpha={city:clamp((it-0.2)/0.9,0,1),net:clamp((it-0.7)/0.6,0,1),labels:clamp((it-1.1)/0.5,0,1)};
+    const proj=this.R.projector(c,this.W,this.H);
+    const sel=s.sel; let focus=null, related=new Set(), relatedNodes=new Set(), anchor=null;
+    if(sel){ if(sel.type==='node'){ const n=net.nodes.find(q=>q.id===sel.id); if(n){ focus=[n.x,n.y]; anchor=proj.P(n.x,n.y,10); net.edges.forEach(e=>{ if(e.from===n.id||e.to===n.id) related.add(e.id); }); } }
+      else { const e=net.edges.find(q=>q.id===sel.id); if(e){ const a=net.nodes.find(q=>q.id===e.from), b=net.nodes.find(q=>q.id===e.to); if(a&&b){ focus=[(a.x+b.x)/2,(a.y+b.y)/2]; anchor=proj.P(focus[0],focus[1]); relatedNodes.add(a.id); relatedNodes.add(b.id); net.edges.forEach(x=>{ if(x.id!==e.id&&(x.from===a.id||x.to===a.id||x.from===b.id||x.to===b.id)) related.add(x.id); }); } } } }
+    // anchored inspector placement
+    let leader=null; const el=this.inspRef.current; const narrow=this.W<760;
+    if(el&&anchor&&sel){ if(narrow){ el.style.transform='none'; el.style.left='8px'; el.style.right='8px'; el.style.top='auto'; el.style.bottom='68px'; }
+      else { const w=el.offsetWidth||300, h=el.offsetHeight||240; const panelVis=s.mode!=='model'&&this.W>=1280; const maxX=this.W-(panelVis?356:16)-w; let x=anchor[0]+56, y=anchor[1]-h-40; if(x>maxX) x=anchor[0]-56-w; if(x<16) x=maxX; x=clamp(x,16,Math.max(16,maxX)); y=clamp(y,112,Math.max(112,this.H-(s.evidence?this.H*0.42:0)-h-16)); el.style.left='0px'; el.style.top='0px'; el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`; leader=[anchor[0],anchor[1],x<anchor[0]?x+w:x,y+h*0.5]; } }
+    const lensOn=s.lens&&this.lensPos.x!=null&&!this.drag;
+    const fmt=v=>this.S.fmtN(v);
+    const R=resAll;
+    const S={W:this.W,H:this.H,cam:c,proj,net,city:this.city,cityRise:clamp((it-0.4)/1,0,1)*(c.pitch>80?0:1),time:now/1000,rm,alpha,fmt,
+      look:this.look(res,mode,now),sel,hover:this.hover,focus,related,relatedNodes,dimOthers:!!sel,leader,pending:this.pending,
+      candidates:mode==='discover'&&res?new Set(res.recommendations.map(r=>r.id)):null,
+      preview:null,ghostNode:null,
+      lens:{on:lensOn,x:this.lensPos.x,y:this.lensPos.y,r:narrow?90:130},
+      nodeInfo:(id)=>{ if(!R) return null; const ins=net.edges.filter(e=>e.to===id), outs=net.edges.filter(e=>e.from===id); const n=net.nodes.find(q=>q.id===id)||{};
+        const val=e=>{const i=R.names.indexOf(e.id); return ['measured','inferred','forced'].includes(R.status[i])?R.value[i]:null;};
+        const iv=ins.map(val), ov=outs.map(val); const known=[...iv,...ov].every(v=>v!=null);
+        const sumIn=iv.reduce((a,b)=>a+(b||0),0)+(+n.inflow||0), sumOut=ov.reduce((a,b)=>a+(b||0),0)+(+n.outflow||0);
+        return known?`${id}  in ${fmt(sumIn)} = out ${fmt(sumOut)}`:`${id}  in = out · partly unknown`; },
+      edgeInfo:(id)=>{ if(!R) return null; const i=R.names.indexOf(id), st=R.status[i];
+        if(st==='unresolved') return {t:`? ${R.relation[i]||id}`,c:AMBER};
+        if(st==='forced') return {t:`${id} = 0 · only value with x ≥ 0`,c:GREEN};
+        if(st==='measured'){ const inf=(R.influence[id]||[]).length; return {t:`■ ${id} ${fmt(R.value[i])} · sensor${inf?` · holds ${inf} roads`:''}`,c:GREEN}; }
+        if(st==='inferred') return {t:`= ${id} ${fmt(R.value[i])} · from ${(R.sourceLabels[i]||[]).length} equations`,c:GREEN};
+        if(st==='infeasible') return {t:`! ${id} ${fmt(R.value[i])} · impossible`,c:CORAL};
+        return {t:id,c:INK2}; }};
+    if(this.state.mode==='model'){
+      const tool=s.tool;
+      if(tool==='road'&&this.pending&&this.lensPos.x!=null){ const a=net.nodes.find(q=>q.id===this.pending); if(a){ const w=proj.U(this.lensPos.x,this.lensPos.y); S.preview={x1:a.x,y1:a.y,x2:w[0],y2:w[1]}; } }
+      if(tool==='junction'&&this.lensPos.x!=null&&!this.hover){ const w=proj.U(this.lensPos.x,this.lensPos.y); S.ghostNode={x:w[0],y:w[1]}; }
+    }
+    const cv=this.canvasRef.current; cv.style.cursor=this.drag?(this.drag.kind==='node'?'grabbing':'grabbing'):(s.mode==='model'&&s.tool==='junction'?'crosshair':this.hover?'pointer':s.lens?'none':'grab');
+    this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
+    this.R.draw(this.ctx,S);
+  }
+
+  /* ---------- view model ---------- */
+  renderVals(){
+    const s=this.state, net=s.net, isWide=s.vw>=760, narrow=s.vw<760, roomy=s.vw>=1280;
+    const res=this.result(net); const modeRes=s.mode==='model'?null:res;
+    const fmt=v=>this.S?this.S.fmtN(v):String(v);
+    const cnt=res?res.counts:{junctions:net.nodes.length,roads:net.edges.length,measurements:0,determined:0,unresolved:0,measured:0,inferred:0,forced:0,infeasible:0};
+    const n=net.edges.length;
+    const modes=MODES.map(([id,label,title],i)=>({n:'0'+(i+1),label,title:title+' ('+(i+1)+')',selected:s.mode===id?'true':'false',bar:s.mode===id?1:0,top:s.mode===id?INK:'transparent',color:s.mode===id?INK:INK3,pick:()=>this.setMode(id)}));
+    const views=[['spatial','Spatial','3D city view (T)','3D'],['schematic','Schematic','Top-down plan for precise editing (T)','Plan']].map(([id,label,title,short])=>({label:s.vw>=1180?label:short,title,pressed:s.view===id?'true':'false',bg:s.view===id?INK:'transparent',c:s.view===id?'#0B0B0D':INK2,pick:()=>this.setView(id)}));
+    const toggles=[['lens','Lens','L',s.lens,'Reveal relationships under the cursor (L)','50%'],['evidence','Evidence','E',s.evidence,'Mathematical evidence (E)','0']].map(([id,label,key,on,title,dotR])=>({label:narrow?label.slice(0,1):label,key:s.vw>=1180?key:'',title,dotR,pressed:on?'true':'false',bg:on?'rgba(244,240,235,0.1)':'transparent',c:on?INK:INK2,border:on?'rgba(244,240,235,0.5)':'rgba(244,240,235,0.16)',dot:on?INK:'rgba(244,240,235,0.3)',pick:()=>this.setState(x=>({[id]:!x[id]}))}));
+    // summary text
+    let summaryText='', evHeadline='', detColor=INK;
+    if(!res||n===0){ summaryText='Add junctions and roads in Model to begin. External inflows and outflows go on junctions; readings go on roads.'; evHeadline='Empty network'; }
+    else if(s.mode==='model'){ summaryText='Not solved yet. Switch to Solve to see what these measurements reveal.'; evHeadline='Unsolved'; }
+    else if(!res.consistent){ const c=res.conflicts[0]; summaryText=`The measurements contradict each other. Combining ${c.labels.join(', ')} leaves a residual of ${fmt(Math.abs(c.residual))} veh/h. FLUX doesn't force a fit: one of these readings is wrong.`; evHeadline='Inconsistent'; detColor=CORAL; }
+    else if(res.feasible===false){ const bad=res.names.filter((id,i)=>res.status[i]==='infeasible'); summaryText=bad.length?`The equations have exactly one solution, but it needs ${bad.join(' and ')} to carry ${fmt(res.value[res.names.indexOf(bad[0])])} veh/h. A directed road can't carry negative traffic, so these readings are physically impossible.`:'No set of non-negative flows satisfies every equation. The readings are physically impossible together.'; evHeadline='Physically infeasible'; detColor=CORAL; }
+    else if(cnt.determined===n){ summaryText=`Every road is determined: ${cnt.measured} measured, ${cnt.inferred} calculated${cnt.forced?`, ${cnt.forced} fixed at 0 because flows can't be negative`:''}.`; evHeadline='Fully observable'; }
+    else { summaryText=`${cnt.determined} of ${n} roads are determined. ${cnt.unresolved} remain unresolved: the measurements allow more than one answer. ${res.nullity} more independent measurement${res.nullity>1?'s':''} would resolve them.`; evHeadline='Partially observable'; detColor=AMBER; }
+    const detBars=Array.from({length:Math.max(1,n)},(_,i)=>{ if(!modeRes) return {c:'rgba(244,240,235,0.12)'}; const st=modeRes.status[i]; return {c:statusColor(st)==='#B8B2AA'?'rgba(244,240,235,0.12)':statusColor(st)}; });
+    // panel
+    const panel={model:['Model','Network builder','Draw junctions and directed roads, set boundary flows and enter known readings.','1'],solve:['Solve','Traffic flow solver','',''],discover:['Discover','Sensor intelligence','Roads where one more independent reading would reveal the most. Ranked by roads gained.','3'],blackout:['Blackout','Sensor failure','Switch sensors off and watch what the network forgets. Compare with the state before.','4']}[s.mode];
+    // discover
+    const recs=modeRes?modeRes.recommendations:[];
+    const candidates=recs.map(r=>({id:r.id,gain:r.gain,detail:`${cnt.determined} → ${cnt.determined+r.gain} of ${n} determined · would reveal ${r.gainIds.join(', ')}`,pressed:s.cand===r.id?'true':'false',bg:s.cand===r.id?'rgba(244,240,235,0.08)':'transparent',border:s.cand===r.id?'rgba(244,240,235,0.5)':'rgba(244,240,235,0.12)',pick:()=>{ this.setState({cand:s.cand===r.id?null:r.id,candDraft:'',candMsg:'',sel:null}); const e=net.edges.find(q=>q.id===r.id), a=net.nodes.find(q=>q.id===e.from), b=net.nodes.find(q=>q.id===e.to); this.camT.tx=(a.x+b.x)/4; this.camT.ty=(a.y+b.y)/4; }}));
+    const noCandText=!res||n===0?'Build a network first.':!res.consistent?'Fix the conflicting readings first. Suggestions need a consistent system.':res.feasible===false?'The current readings are physically impossible. Fix them before adding more.':'Every road is already determined. No extra sensor would add information.';
+    const addCand=()=>{ const v=Number(s.candDraft); if(s.candDraft===''||!Number.isFinite(v)||v<0){ this.setState({candMsg:'Enter a non-negative number of vehicles per hour.'}); return; } const nn=clone(net); nn.measurements[s.cand]={value:v,active:true,synthetic:s.candSyn}; const id=s.cand; this.commit(nn,'Reading added to '+id); this.setState({cand:null,candDraft:'',solvedAt:performance.now(),bounce:-8}); setTimeout(()=>this.setState({bounce:0}),380); };
+    // blackout
+    const before=res?this.result(this.beforeNet(net)):null;
+    const sensors=Object.entries(net.measurements||{}).map(([id,m])=>{ const inf=before?(before.influence[id]||[]):[]; const on=!!m.active;
+      return {id,value:fmt(+m.value)+' veh/h'+(m.synthetic?' · synthetic':''),on:on?'true':'false',toggle:()=>this.toggleSensor(id),track:on?'rgba(134,255,154,0.2)':'transparent',trackB:on?GREEN:'rgba(244,240,235,0.3)',knob:on?GREEN:INK3,justify:on?'flex-end':'flex-start',dot:on?GREEN:'transparent',dotB:on?GREEN:CORAL,
+        note:on?(inf.length?`If it fails, ${inf.length} road${inf.length>1?'s':''} lose their value: ${inf.join(', ')}.`:'Redundant: other readings already cover its road.'):'Offline. Its road is no longer measured.',noteC:on?INK2:CORAL}; });
+    const lostCount=before&&res?Math.max(0,before.counts.determined-res.counts.determined):0;
+    if(s.mode==='blackout'&&res) panel[2]=lostCount?`Visibility ${before.counts.determined} → ${res.counts.determined} of ${n} roads. ${lostCount} road${lostCount>1?'s':''} went dark.`:'Every sensor is reporting. Switch one off to see what depends on it.';
+    if(s.mode==='solve') panel[2]=evHeadline;
+    // inspector
+    const sel=s.sel; let insp={show:false};
+    if(sel&&res){
+      if(sel.type==='edge'){ const e=net.edges.find(q=>q.id===sel.id); if(e){ const i=res.names.indexOf(e.id); const m=(net.measurements||{})[e.id];
+        const st=s.mode==='model'?(m&&m.active?'measured':'unsolved'):res.status[i]; const v=s.mode==='model'?(m&&m.active?+m.value:null):res.value[i];
+        let ex='';
+        if(s.mode==='model') ex=m?`Reading ${fmt(+m.value)} veh/h${m.active?'':' (switched off)'}. Solve to see what it reveals.`:'No reading on this road. Enter one below if it is known.';
+        else if(st==='measured'){ const inf=(res.influence[e.id]||[]).length; ex=`Measured by a sensor${m&&m.synthetic?' (synthetic reading)':''}. ${inf?`If it fails, ${inf} road${inf>1?'s':''} become unresolved.`:'Other readings also cover it.'}`; }
+        else if(st==='inferred') ex=`Calculated, not measured. It follows from ${(res.sourceLabels[i]||[]).join(', ')}.`;
+        else if(st==='forced') ex=`No sensor, but ${fmt(v)} is the only value that keeps every other road non-negative.`;
+        else if(st==='unresolved'){ const r=res.range[i]; ex=`Unknown. It is tied to other roads by ${res.relation[i]}.${r?` Non-negativity limits it to ${fmt(r[0])}–${r[1]===Infinity?'∞':fmt(r[1])} veh/h, and any value in that range fits.`:''} FLUX won't pick one.`; }
+        else if(st==='infeasible') ex=`The equations require ${fmt(v)} veh/h here. Traffic can't flow backwards along a directed road, so the readings that produce this are impossible.`;
+        else if(st==='conflict') ex=`This reading is part of a contradiction (${res.conflicts.map(c=>c.labels.join(' + ')).join('; ')}).`;
+        else ex=!res.consistent?"Can't be solved until the conflicting readings are fixed.":'Not solved yet.';
+        const facts=[{k:'From → to',v:`${e.from} → ${e.to}`,c:INK},{k:'Status',v:`${GL[st]} ${STATUS_LABEL[st]}`,c:statusColor(st)}];
+        if(st==='unresolved'&&res.relation[i]) facts.push({k:'Relation',v:res.relation[i],c:AMBER});
+        if(m) facts.push({k:'Sensor',v:m.active?'online':'offline',c:m.active?GREEN:CORAL});
+        insp={show:true,kicker:'Road',kickerC:statusColor(st),title:e.id,value:v!=null?fmt(v):'?',valueC:statusColor(st),unit:v!=null?'veh/h':'unknown',explain:ex,facts,editRoad:s.mode==='model',m,canToggle:s.mode!=='model'&&!!m,sel:e}; } }
+      else { const nd=net.nodes.find(q=>q.id===sel.id); if(nd){ const ins=net.edges.filter(e=>e.to===nd.id), outs=net.edges.filter(e=>e.from===nd.id);
+        const rv=e=>{ const i=res.names.indexOf(e.id), st=s.mode==='model'?'unsolved':res.status[i]; return ['measured','inferred','forced','infeasible'].includes(st)?`${e.id} ${fmt(res.value[i])}`:`${e.id} ?`; };
+        const eq=res.equations.find(q=>q.kind==='junction'&&q.id===nd.id);
+        const facts=[{k:'In',v:[...ins.map(rv),...(+nd.inflow?['ext '+fmt(+nd.inflow)]:[])].join(' + ')||'—',c:INK},{k:'Out',v:[...outs.map(rv),...(+nd.outflow?['ext '+fmt(+nd.outflow)]:[])].join(' + ')||'—',c:INK},{k:'Equation',v:eq?eq.eq:'—',c:INK2}];
+        insp={show:true,kicker:'Junction',kickerC:INK3,title:nd.id,value:'in = out',valueC:INK,unit:`${ins.length} in · ${outs.length} out`,explain:'Every vehicle that enters this junction leaves it. That single rule links its roads.',facts,editNode:s.mode==='model',node:nd}; } }
+    }
+    const d=s.drafts;
+    const setDraft=(k)=>(ev)=>this.setState(x=>({drafts:{...x.drafts,[k]:ev.target.value}}));
+    const commitName=()=>{ if(d.name===undefined||!sel) return; const v=String(d.name).trim(); const nn=clone(net); const taken=new Set([...nn.nodes.map(q=>q.id),...nn.edges.map(q=>q.id)]);
+      if(!v||(v!==sel.id&&taken.has(v))){ this.flash(v?'That name is taken':'Name can\u2019t be empty'); this.setState({drafts:{}}); return; }
+      if(sel.type==='edge'){ const e=nn.edges.find(q=>q.id===sel.id); e.id=v; if(nn.measurements[sel.id]){ nn.measurements[v]=nn.measurements[sel.id]; delete nn.measurements[sel.id]; } }
+      else { const q=nn.nodes.find(x=>x.id===sel.id); q.id=v; nn.edges.forEach(e=>{ if(e.from===sel.id) e.from=v; if(e.to===sel.id) e.to=v; }); }
+      this.commit(nn,'Renamed to '+v); this.setState({sel:{...sel,id:v}}); };
+    const commitNum=(k)=>()=>{ if(d[k]===undefined||!sel) return; const raw=String(d[k]).trim(); const v=Number(raw); const nn=clone(net);
+      if(k==='meas'){ if(raw===''){ delete nn.measurements[sel.id]; this.commit(nn,'Reading removed'); return; } if(!Number.isFinite(v)||v<0){ this.flash('Readings must be 0 or more'); this.setState({drafts:{}}); return; } const old=nn.measurements[sel.id]||{}; nn.measurements[sel.id]={value:v,active:true,synthetic:old.synthetic??true}; this.commit(nn,'Reading set: '+sel.id+' = '+fmt(v)); return; }
+      if(!Number.isFinite(v)||v<0){ this.flash('Flows must be 0 or more'); this.setState({drafts:{}}); return; } const q=nn.nodes.find(x=>x.id===sel.id); q[k==='in'?'inflow':'outflow']=raw===''?0:v; this.commit(nn); };
+    // HUD
+    const consistentTxt=!res||n===0?'—':s.mode==='model'?'not solved':res.consistent?'✓ consistent':`! residual ${fmt(Math.abs(res.conflicts[0].residual))}`;
+    const feasTxt=!res||n===0||s.mode==='model'?'—':!res.consistent?'—':res.feasible===null?'not evaluated':res.feasible?'✓ feasible':'! infeasible';
+    const hud=[{k:'Junctions',v:String(net.nodes.length),c:INK},{k:'Roads',v:String(n),c:INK},{k:'Readings',v:`${cnt.measurements} active`,c:INK},
+      {k:'Determined',v:modeRes?`${cnt.determined}/${n}`:'—',c:modeRes?(cnt.determined===n&&res.consistent&&res.feasible!==false?GREEN:INK):INK2},{k:'Unresolved',v:modeRes?String(cnt.unresolved):'—',c:modeRes&&cnt.unresolved?AMBER:INK2},
+      {k:'System',v:consistentTxt,c:consistentTxt.startsWith('!')?CORAL:consistentTxt.startsWith('✓')?GREEN:INK2},{k:'x ≥ 0',v:feasTxt,c:feasTxt.startsWith('!')?CORAL:feasTxt.startsWith('✓')?GREEN:INK2},
+      {k:'Rank',v:res&&n?`${res.rank} of ${n}`:'—',c:INK}];
+    // evidence
+    const selCol=sel&&sel.type==='edge'&&res?res.names.indexOf(sel.id):-1;
+    const conflictRowSet=new Set(res&&!res.consistent?res.conflicts.flatMap(c=>c.rows):[]);
+    const eqRows=res?res.equations.map(q=>{ const hot=selCol>=0?q.coef[selCol]!==0:(sel&&sel.type==='node'&&q.kind==='junction'&&q.id===sel.id); const bad=conflictRowSet.has(q.i);
+      return {n:q.i+1,label:q.label,eq:q.eq,tag:bad?'conflict':q.kind==='measure'?(q.synthetic?'synthetic':'reading'):'conservation',tagC:bad?CORAL:INK3,c:hot?INK:INK2,border:bad?'rgba(255,122,100,0.6)':hot?'rgba(244,240,235,0.5)':'rgba(244,240,235,0.1)',bg:hot?'#17171B':'transparent'}; }):[];
+    const mCols=res?res.names.map((id,c)=>({id,c:c===selCol?INK:INK2,bg:c===selCol?'rgba(244,240,235,0.08)':'transparent'})):[];
+    const mRows=res?res.equations.map(q=>({label:`R${q.i+1} ${q.kind==='junction'?q.id:'s:'+q.id}`,c:conflictRowSet.has(q.i)?CORAL:INK2,b:fmt(q.rhs),cells:q.coef.map((v,c)=>({v:v===0?'0':v>0?'+'+fmt(v):'−'+fmt(-v),c:v===0?'rgba(244,240,235,0.25)':c===selCol?GREEN:INK,bg:c===selCol?'rgba(244,240,235,0.06)':'transparent'}))})):[];
+    const matrixFacts=res?[{k:'Unknown roads (n)',v:String(n),c:INK},{k:'Equations (m)',v:String(res.equations.length),c:INK},{k:'Rank',v:String(res.rank),c:INK},{k:'Nullity (n − rank)',v:String(res.nullity),c:res.nullity?AMBER:GREEN},{k:'Free variables',v:res.free.join(', ')||'none',c:res.free.length?AMBER:INK2}]:[];
+    const stepRows=res?(res.steps.length?res.steps:['No elimination needed.']).slice(0,60).map((t,i)=>({n:String(i+1).padStart(2,'0'),t})):[];
+    let feasHeadline='—',feasText='',feasC=INK;
+    if(res&&n){ if(!res.consistent){ feasHeadline='Algebraically inconsistent'; feasC=CORAL; feasText='No values at all satisfy these equations together, before even considering physical limits. This is different from infeasible: here the readings contradict each other.'; }
+      else if(res.feasible===false){ feasHeadline='Algebraically possible, physically impossible'; feasC=CORAL; feasText='The equations can be solved, but only with negative traffic on a directed road. Every flow must be 0 or more.'; }
+      else if(res.feasible===null){ feasHeadline='Not evaluated'; feasText='The network has too many free variables for the prototype check. Production uses the tested engine.'; }
+      else { feasHeadline='Physically feasible'; feasC=GREEN; feasText=cnt.forced?'Non-negativity does real work here: some roads have only one possible value, 0.':cnt.unresolved?'Non-negative solutions exist. The ranges show what each unresolved road could be.':'Every determined value is 0 or more.'; } }
+    const feasRows=res?res.names.map((id,i)=>{ const st=res.status[i], v=res.value[i], r=res.range[i];
+      return {id,v:st==='unresolved'?(r?`[${fmt(r[0])}, ${r[1]===Infinity?'∞':fmt(r[1])}]`:'?'):v!=null?(v<0?`${fmt(v)} ✗`:`${fmt(v)} ✓`):'—',c:st==='infeasible'?CORAL:st==='unresolved'?AMBER:v!=null?GREEN:INK2}; }):[];
+    const conflictRows=res&&!res.consistent?res.conflicts.map(c=>`${c.labels.join(' + ')} → 0 = ${fmt(c.residual)}. Residual ${fmt(Math.abs(c.residual))} veh/h.`):[];
+    const roadRows=res?net.edges.map((e,i)=>{ const st=modeRes?modeRes.status[i]:(((net.measurements||{})[e.id]||{}).active?'measured':'unsolved'); const v=modeRes?modeRes.value[i]:(st==='measured'?+net.measurements[e.id].value:null); const r=modeRes?modeRes.range[i]:null;
+      return {id:e.id,fromTo:`${e.from} → ${e.to}`,status:STATUS_LABEL[st],glyph:GL[st],c:statusColor(st),value:v!=null?fmt(v):'?',extra:st==='unresolved'?`${modeRes.relation[i]||''}${r?`  ∈ [${fmt(r[0])}, ${r[1]===Infinity?'∞':fmt(r[1])}]`:''}`:st==='inferred'?'from '+(modeRes.sourceLabels[i]||[]).length+' equations':'',bg:sel&&sel.id===e.id?'rgba(244,240,235,0.05)':'transparent',pick:()=>this.select({type:'edge',id:e.id})}; }):[];
+    const evTabs=[['summary','Summary'],['equations','Equations'],['matrix','Matrix'],['steps','Elimination'],['feas','Feasibility']].map(([id,label])=>({label,selected:s.evTab===id?'true':'false',bar:s.evTab===id?INK:'transparent',c:s.evTab===id?INK:INK3,pick:()=>this.setState({evTab:id})}));
+    // guide
+    let g={text:'',action:null,label:'',img:'assets/studio/cat-three-quarter.png',mood:INK3};
+    const go=(m)=>()=>this.setMode(m);
+    if(!this.S) g.text='Loading the network…';
+    else if(n===0) g={...g,text:'An empty city. Choose the junction tool, click the ground a few times, then join junctions with roads.',action:()=>this.setState({mode:'model',tool:'junction'}),label:'Place junctions'};
+    else if(insp.show&&s.mode!=='model') g={...g,text:insp.explain,img:'assets/studio/cat-front.png',mood:insp.valueC};
+    else if(s.mode==='model') g={...g,text:s.tool==='select'?'This is the network FLUX solves. City blocks are context only. Pick a tool on the left to edit, then Solve.':TOOLS.find(t=>t[0]===s.tool)[4],action:go('solve'),label:'Solve'};
+    else if(!res.consistent) g={...g,text:`These readings disagree by ${fmt(Math.abs(res.conflicts[0].residual))} veh/h. One of them is probably wrong.`,action:()=>this.setState({evidence:true,evTab:'feas'}),label:'Show the contradiction',mood:CORAL};
+    else if(res.feasible===false) g={...g,text:'The maths works, but only if traffic drives backwards. That can\u2019t happen.',action:()=>this.setState({evidence:true,evTab:'feas'}),label:'See why',mood:CORAL};
+    else if(s.mode==='blackout') g={...g,text:lostCount?`${lostCount} road${lostCount>1?'s':''} went dark. The relationship between them is still known. Find a replacement?`:'Switch a sensor off, here or on the map, and watch what the city forgets.',action:lostCount?go('discover'):null,label:'Find a replacement',img:'assets/studio/cat-rear.png',mood:lostCount?AMBER:GREEN};
+    else if(s.mode==='discover') g={...g,text:recs.length?`Measuring ${recs[0].id} would reveal ${recs[0].gain} road${recs[0].gain>1?'s':''}. A suggestion isn't a reading, though. You still have to enter a value.`:noCandText,mood:recs.length?AMBER:GREEN};
+    else if(cnt.unresolved) g={...g,text:`${cnt.unresolved} roads are still a mystery. I know how they relate, not what they carry.`,action:go('discover'),label:'Where to measure',mood:AMBER};
+    else g={...g,text:cnt.forced?'No sensor on some roads, yet they can only be 0. Negative traffic isn\u2019t a thing.':'Every road is accounted for. Tap one to see how it was worked out.',img:'assets/studio/cat-front.png',mood:GREEN};
+    // camera buttons
+    const camButtons=[['+','Zoom in',()=>this.zoomBy(1.25)],['−','Zoom out',()=>this.zoomBy(0.8)],['↺','Rotate left',()=>{this.camT.yaw-=0.35;}],['↻','Rotate right',()=>{this.camT.yaw+=0.35;}],['◎','Recenter',()=>this.recenter()]].map(([label,aria,go])=>({label,aria,go}));
+    const evOpen=s.evidence, evH=narrow?'62vh':'42vh';
+    const panelShow=s.mode==='model'&&!narrow?'flex':narrow?(s.mode==='model'||insp.show?'none':'flex'):(insp.show&&s.vw<1280?'none':'flex');
+    const saved=s.saved.map(x=>({name:x.name,bg:s.scenarioId===x.id?'rgba(244,240,235,0.05)':'transparent',renaming:s.renaming===x.id,notRenaming:s.renaming!==x.id,draft:s.renameDraft,
+      onDraft:ev=>this.setState({renameDraft:ev.target.value}),onKey:ev=>{ if(ev.key==='Enter') ev.target.blur(); if(ev.key==='Escape') this.setState({renaming:null}); },
+      commit:()=>{ const v=s.renameDraft.trim()||x.name; this.persist(s.saved.map(q=>q.id===x.id?{...q,name:v}:q)); this.setState({renaming:null,...(s.scenarioId===x.id?{scenarioName:v}:{})}); },
+      rename:()=>this.setState({renaming:x.id,renameDraft:x.name}),
+      dup:()=>{ const c={...clone(x),id:'u'+Date.now(),name:x.name+' copy'}; this.persist([...s.saved,c]); this.flash('Duplicated'); },
+      del:()=>{ this.persist(s.saved.filter(q=>q.id!==x.id)); this.flash('Deleted '+x.name); },
+      load:()=>this.loadNet(x.net,{scenarioId:x.id,scenarioName:x.name,builtinId:x.origin||null})}));
+    const saveScenario=()=>{ if(s.builtinId===s.scenarioId){ const c={id:'u'+Date.now(),name:s.scenarioName+' (mine)',net:clone(net),origin:s.builtinId,updated:Date.now()}; this.persist([...s.saved,c]); this.setState({scenarioId:c.id,scenarioName:c.name,dirty:false}); }
+      else { this.persist(s.saved.map(q=>q.id===s.scenarioId?{...q,net:clone(net),updated:Date.now()}:q)); this.setState({dirty:false}); } this.flash('Saved on this device'); };
+    return {
+      canvasRef:this.canvasRef,inspRef:this.inspRef,isWide,isNarrow:narrow,
+      canvasAria:`Spatial network view. ${net.nodes.length} junctions, ${n} roads. ${summaryText} Arrow keys pan, plus and minus zoom. Road list is in Evidence, Summary.`,
+      onCanvasKey:e=>this.onCanvasKey(e),
+      scenarioName:s.scenarioName,scnMaxW:narrow?'150px':'280px',dirtyLabel:s.dirty?'● edited':'',dirtyColor:AMBER,libOpenStr:s.libOpen?'true':'false',toggleLib:()=>this.setState(x=>({libOpen:!x.libOpen})),libOpen:s.libOpen,libLeft:narrow?'12px':'150px',
+      builtins:BUILTINS.map(b=>({name:b.name,desc:b.desc,dot:b.dot,current:s.scenarioId===b.id?'true':undefined,bg:s.scenarioId===b.id?'rgba(244,240,235,0.06)':'transparent',load:()=>this.loadNet(b.net,{scenarioId:b.id,scenarioName:b.name,builtinId:b.id,mode:b.id==='blank'?'model':b.id==='blackout'?'blackout':s.mode==='model'?'solve':s.mode,tool:b.id==='blank'?'junction':'select'})})),
+      saved,noSaved:!s.saved.length,saveScenario,saveCopy:()=>{ const c={id:'u'+Date.now(),name:s.scenarioName+' copy',net:clone(net),origin:s.builtinId,updated:Date.now()}; this.persist([...s.saved,c]); this.setState({scenarioId:c.id,scenarioName:c.name,builtinId:s.builtinId,dirty:false}); this.flash('Saved as a copy'); },
+      resetScenario:()=>{ const b=BUILTINS.find(q=>q.id===s.builtinId); const sv=s.saved.find(q=>q.id===s.scenarioId); const src=b&&s.scenarioId===b.id?b.net:sv?sv.net:b?b.net:null; if(src){ this.loadNet(src,{}); this.flash('Reset to the saved configuration'); } },
+      exportJson:()=>{ const blob=new Blob([JSON.stringify({format:'flux-network',version:1,name:s.scenarioName,network:net},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(s.scenarioName||'network').replace(/[^\w-]+/g,'-').toLowerCase()+'.flux.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); },
+      importJson:ev=>{ const f=ev.target.files&&ev.target.files[0]; if(!f) return; f.text().then(t=>{ try{ const j=JSON.parse(t); const nn=j.network||j; if(!Array.isArray(nn.nodes)||!Array.isArray(nn.edges)) throw 0; nn.measurements=nn.measurements||{}; const ids=new Set(nn.nodes.map(q=>q.id)); if(nn.edges.some(e=>!ids.has(e.from)||!ids.has(e.to))) throw 0; this.loadNet(nn,{scenarioId:'import',scenarioName:j.name||f.name,builtinId:null}); this.flash('Imported '+(j.name||f.name)); }catch(e){ this.flash('Not a valid FLUX network file'); } }); ev.target.value=''; },
+      newBlank:()=>this.loadNet(BUILTINS[6].net,{scenarioId:'new',scenarioName:'Untitled network',builtinId:null,mode:'model',tool:'junction'}),
+      modes,views,toggles,
+      showRail:s.mode==='model',railTf:'none',railLeft:narrow?'8px':'16px',railTop:narrow?'64px':'124px',railDir:narrow?'row':'column',railSepW:narrow?'1px':'32px',railSepH:narrow?'28px':'1px',
+      tools:TOOLS.map(([id,label,icon,key,hint])=>({icon,short:narrow?key:label.slice(0,6).toUpperCase(),title:`${label} (${key})`,pressed:s.tool===id?'true':'false',bg:s.tool===id?INK:'transparent',c:s.tool===id?'#0B0B0D':INK2,pick:()=>{ this.setState({tool:id}); this.pending=null; }})),
+      undo:()=>this.undo(),redo:()=>this.redo(),undoDisabled:!this.past.length,redoDisabled:!this.future.length,undoC:this.past.length?INK:'rgba(244,240,235,0.25)',redoC:this.future.length?INK:'rgba(244,240,235,0.25)',
+      clearNet:()=>{ this.commit({nodes:[],edges:[],measurements:{}},'Network cleared · undo to restore'); this.setState({sel:null,tool:'junction'}); },
+      panelKicker:panel[0],panelTitle:panel[1],panelLead:panel[2],panelKey:'',panelShow,
+      panelRight:narrow?'8px':'16px',panelLeft:narrow?'8px':'auto',panelTop:narrow?'auto':'72px',panelBottom:narrow?'68px':'auto',panelW:narrow?'auto':'320px',panelMaxH:narrow?'42vh':(evOpen?'calc(58vh - 96px)':'calc(100vh - 260px)'),
+      isModel:s.mode==='model',isSolveLike:s.mode!=='model',isDiscover:s.mode==='discover',isBlackout:s.mode==='blackout',
+      toolKey:(TOOLS.find(t=>t[0]===s.tool)||TOOLS[0])[3],toolHint:(TOOLS.find(t=>t[0]===s.tool)||TOOLS[0])[4]+(s.tool==='road'&&this.pending?` Start: ${this.pending}.`:''),
+      goSolve:()=>this.setMode('solve'),solveDisabled:n===0,solveOp:n===0?0.4:1,goDiscover:()=>this.setMode('discover'),
+      detCount:modeRes?String(cnt.determined):'—',roadCount:String(n),detColor,detBars,summaryText,
+      candidates,noCandidates:!recs.length,noCandText,hasCand:!!s.cand,candId:s.cand||'',candDraft:s.candDraft,onCandDraft:ev=>this.setState({candDraft:ev.target.value,candMsg:''}),onCandKey:ev=>{ if(ev.key==='Enter') addCand(); },addCand,candSynthetic:s.candSyn,toggleCandSyn:()=>this.setState(x=>({candSyn:!x.candSyn})),candMsg:s.candMsg||'Readings you type are labelled as you choose. FLUX never fills them in.',candMsgC:s.candMsg?CORAL:INK3,
+      compare:[['before','Before'],['now','Now']].map(([id,label])=>({label,pressed:s.compare===id?'true':'false',bg:s.compare===id?INK:'transparent',c:s.compare===id?'#0B0B0D':INK2,pick:()=>this.setState({compare:id})})),
+      sensors,noSensors:!sensors.length,restoreAll:()=>{ const nn=clone(net); Object.values(nn.measurements).forEach(m=>{m.active=true;}); this.commit(nn,'All sensors restored'); },
+      inspShow:insp.show?'block':'none',inspW:narrow?'auto':'300px',inspAria:insp.show?`${insp.kicker} ${insp.title}`:'Inspector',inspKicker:insp.kicker||'',inspKickerC:insp.kickerC||INK3,inspTitle:insp.title||'',inspValue:insp.value||'',inspValueC:insp.valueC||INK,inspUnit:insp.unit||'',inspExplain:insp.explain||'',inspFacts:insp.facts||[],
+      inspEditRoad:!!insp.editRoad,inspEditNode:!!insp.editNode,inspCanToggle:!!insp.canToggle,clearSel:()=>this.setState({sel:null}),
+      draftName:d.name??(sel?sel.id:''),onDraftName:setDraft('name'),commitName,enterBlur:ev=>{ if(ev.key==='Enter') ev.target.blur(); },
+      draftMeas:d.meas??(insp.m?String(insp.m.value):''),onDraftMeas:setDraft('meas'),commitMeas:commitNum('meas'),
+      draftIn:d.in??(insp.node?String(+insp.node.inflow||''):''),onDraftIn:setDraft('in'),commitIn:commitNum('in'),
+      draftOut:d.out??(insp.node?String(+insp.node.outflow||''):''),onDraftOut:setDraft('out'),commitOut:commitNum('out'),
+      reverseRoad:()=>{ const nn=clone(net); const e=nn.edges.find(q=>q.id===sel.id); [e.from,e.to]=[e.to,e.from]; this.commit(nn,'Direction reversed'); },
+      measToggleShow:insp.m?'block':'none',measToggleLabel:insp.m&&insp.m.active?'Switch sensor off':'Switch sensor on',toggleMeas:()=>sel&&this.toggleSensor(sel.id),
+      removeMeas:()=>{ const nn=clone(net); delete nn.measurements[sel.id]; this.commit(nn,'Reading removed'); },deleteSel:()=>sel&&this.deleteEntity(sel),
+      openEvidence:()=>this.setState({evidence:true,evTab:'summary'}),
+      hud,hudShow:narrow?'none':'flex',hudMaxW:'calc(100vw - 480px)',legendShow:roomy?'flex':'none',studioLblShow:s.vw>=1100?'inline':'none',navPos:s.vw>=1180?'absolute':'static',navTf:s.vw>=1180?'translateX(-50%)':'none',navML:s.vw>=1180?'0':'8px',numShow:s.vw>=1180?'inline':'none',modePad:s.vw>=1100?'16px':'10px',hudLeft:'16px',hudBottom:evOpen?`calc(${evH} + 12px)`:'16px',
+      camButtons,camLeft:'16px',camTop:narrow&&s.mode==='model'?'124px':'72px',
+      guideOpen:s.guideOpen&&!narrow,toggleGuide:()=>this.setState(x=>({guideOpen:!x.guideOpen})),guideRight:'16px',guideBottom:evOpen?`calc(${evH} + 12px)`:(narrow?'76px':'16px'),guideMaxW:narrow?'70px':'min(380px,calc(100vw - 120px))',
+      guideText:g.text,guideHasAction:!!g.action,guideAction:g.action||(()=>{}),guideActionLabel:g.label,guideImg:g.img,guideMoodC:g.mood,guideBounce:s.bounce,guideBtnAria:s.guideOpen?'Hide guide':'Show guide',
+      evH,evY:evOpen?'0':'100%',evVis:evOpen?'visible':'hidden',evTabs,closeEvidence:()=>this.setState({evidence:false}),evMeta:res&&n?`rank ${res.rank} · nullity ${res.nullity} · ${res.equations.length} equations`:'',
+      evSummary:s.evTab==='summary',evEquations:s.evTab==='equations',evMatrix:s.evTab==='matrix',evSteps:s.evTab==='steps',evFeas:s.evTab==='feas',
+      evHeadline,hasSelExplain:!!insp.show,selExplain:insp.show?`${insp.kicker} ${insp.title}: ${insp.explain}`:'',roadRows,eqRows,mCols,mRows,matrixFacts,stepRows,feasHeadline,feasText,feasC,feasRows,conflictRows,
+      toast:s.toast,toastOp:s.toastOn?1:0,toastY:s.toastOn?0:-6,
+      introOp:s.intro?1:0,introPE:s.intro?'auto':'none',introHidden:s.introDone?'true':'false',skipIntro:()=>{ this.introStart=performance.now()-3000; this.setState({intro:false,introDone:true}); }
+    };
+  }
+}
+</script>
+</body>
+</html>

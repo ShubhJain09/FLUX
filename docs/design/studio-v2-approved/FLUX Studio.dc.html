@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>FLUX Studio · Harbourside</title>
+<link rel="icon" type="image/svg+xml" href="assets/brand/flux-favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300;400;500;600;700&amp;family=Funnel+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B0B0D;color:#F4F0EB;overflow:hidden}
+body{font-family:'Funnel Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#F4F0EB;text-decoration:none}
+a:hover{color:#FFFFFF}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #FF7A64;outline-offset:2px}
+::selection{background:#FF7A64;color:#0B0B0D}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+
+<div data-component="StudioWorkspace" style="position:fixed;inset:0;background:#0B0B0D;color:#F4F0EB;overflow:hidden">
+
+  <!-- City canvas -->
+  <canvas ref="{{canvasRef}}" tabindex="0" aria-label="{{canvasAria}}" onKeyDown="{{onCanvasKey}}" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:{{cursor}}"></canvas>
+  <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,11,13,0.92) 0%,rgba(11,11,13,0.55) 9%,rgba(11,11,13,0) 22%),linear-gradient(0deg,rgba(11,11,13,0.7) 0%,rgba(11,11,13,0) 16%),radial-gradient(ellipse 85% 80% at 46% 55%,rgba(11,11,13,0) 60%,rgba(11,11,13,0.55) 100%)"></div>
+
+  <!-- World-anchored labels -->
+  <div data-layer="WorldLabels" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden">
+    <svg ref="{{connRef}}" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible"><path ref="{{connPathRef}}" d="" style="fill:none;stroke:{{selColor}};stroke-width:1;opacity:0.55"></path><circle ref="{{connDotRef}}" r="3" cx="-99" cy="-99" style="fill:{{selColor}}"></circle></svg>
+    <sc-for list="{{districtLabels}}" as="d" hint-placeholder-count="0">
+      <div ref="{{d.ref}}" style="position:absolute;left:0;top:0;transform:translate(-9999px,0);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.32em;color:{{d.c}};white-space:nowrap">{{d.t}}</div>
+    </sc-for>
+    <sc-for list="{{boundaryTags}}" as="b" hint-placeholder-count="0">
+      <div ref="{{b.ref}}" style="position:absolute;left:0;top:0;transform:translate(-9999px,0);display:{{b.show}};align-items:center;gap:6px;padding:3px 7px;background:rgba(11,11,13,0.85);border:1px solid rgba(244,240,235,0.28);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;color:#F4F0EB;white-space:nowrap"><span style="color:#8C877F">{{b.dir}}</span>{{b.v}}<span style="color:#8C877F">veh/h</span></div>
+    </sc-for>
+    <sc-for list="{{chips}}" as="c" hint-placeholder-count="0">
+      <button type="button" ref="{{c.ref}}" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" tabindex="-1" style="position:absolute;left:0;top:0;transform:translate(-9999px,0);pointer-events:auto;display:flex;align-items:center;gap:6px;height:20px;padding:0 6px 0 5px;background:rgba(11,11,13,0.88);border:1px solid {{c.border}};font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1;white-space:nowrap;cursor:pointer;transition:opacity .2s">
+        <span style="min-width:9px;text-align:center;color:{{c.color}};font-weight:600">{{c.glyph}}</span><span style="color:#8C877F">{{c.id}}</span><span style="color:{{c.color}}">{{c.v}}</span>
+      </button>
+    </sc-for>
+    <sc-for list="{{sensorTags}}" as="s" hint-placeholder-count="0">
+      <button type="button" ref="{{s.ref}}" onClick="{{s.pick}}" tabindex="-1" style="position:absolute;left:0;top:0;transform:translate(-9999px,0);pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;background:transparent;border:0;padding:0;cursor:pointer">
+        <span style="display:flex;align-items:center;gap:6px;height:18px;padding:0 6px;background:{{s.bg}};color:{{s.fg}};font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.06em;white-space:nowrap">{{s.id}}<span style="font-weight:400">{{s.state}}</span></span>
+        <span style="width:1px;height:26px;background:{{s.bg}};margin-left:0"></span>
+      </button>
+    </sc-for>
+    <sc-for list="{{candTags}}" as="c" hint-placeholder-count="0">
+      <button type="button" ref="{{c.ref}}" onClick="{{c.pick}}" tabindex="-1" style="position:absolute;left:0;top:0;transform:translate(-9999px,0);pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;background:transparent;border:0;padding:0;cursor:pointer">
+        <span style="display:flex;flex-direction:column;gap:2px;padding:6px 8px;background:rgba(11,11,13,0.92);border:1px dashed rgba(244,240,235,0.7);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;color:#F4F0EB;white-space:nowrap;text-align:left"><span style="color:#8C877F">MEASURE {{c.id}}</span><span>reveals {{c.gainText}}</span></span>
+        <span style="width:0;height:30px;border-left:1px dashed rgba(244,240,235,0.7)"></span>
+      </button>
+    </sc-for>
+    <!-- selected-road flag -->
+    <div ref="{{flagRef}}" data-component="RoadFlag" style="position:absolute;left:0;top:0;transform:translate(-9999px,0);display:{{flagShow}}">
+      <span style="position:absolute;left:-4px;top:-4px;width:8px;height:8px;background:{{selColor}}"></span>
+      <span ref="{{leaderRef}}" style="position:absolute;left:0;top:-118px;width:1px;height:118px;background:{{selColor}}"></span>
+      <div ref="{{flagBoxRef}}" style="position:absolute;left:0;top:-248px;width:196px;background:rgba(11,11,13,0.9)">
+        <div style="height:20px;display:flex;align-items:center;padding:0 8px;background:{{selColor}};color:#0B0B0D;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.14em">{{selStatusUpper}}</div>
+        <div style="padding:9px 10px 10px;border:1px solid {{selColorSoft}};border-top:0;display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:15px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">{{selName}}</span>
+          <div style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 8px;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.5">
+            <sc-for list="{{flagRows}}" as="r" hint-placeholder-count="4"><span style="color:#8C877F">{{r.k}}</span><span style="color:{{r.c}}">{{r.v}}</span></sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div ref="{{compRef}}" data-layer="CompanionAnchor" style="position:absolute;left:0;top:0;transform:translate(-9999px,0);display:{{compShow}};flex-direction:column;align-items:center;gap:4px">
+      <div style="position:relative;width:40px;height:40px">
+        <span style="position:absolute;left:0;top:0;width:9px;height:9px;border-left:1px solid #B8B2AA;border-top:1px solid #B8B2AA"></span><span style="position:absolute;right:0;top:0;width:9px;height:9px;border-right:1px solid #B8B2AA;border-top:1px solid #B8B2AA"></span>
+        <span style="position:absolute;left:0;bottom:0;width:9px;height:9px;border-left:1px solid #B8B2AA;border-bottom:1px solid #B8B2AA"></span><span style="position:absolute;right:0;bottom:0;width:9px;height:9px;border-right:1px solid #B8B2AA;border-bottom:1px solid #B8B2AA"></span>
+      </div>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;color:#8C877F;white-space:nowrap">COMPANION · 3D</span>
+    </div>
+  </div>
+
+  <!-- Top bar -->
+  <header data-component="StudioBar" style="position:absolute;left:0;right:0;top:0;z-index:20;height:56px;display:flex;align-items:center;gap:16px;padding:0 16px 0 20px">
+    <a href="FLUX%20Landing.dc.html" aria-label="FLUX home" style="display:flex;align-items:flex-end;gap:7px;flex:none">
+      <img src="assets/brand/flux-symbol-light.svg" alt="" style="width:26px;height:26px;display:block">
+      <img src="assets/brand/flux-wordmark-light.svg" alt="FLUX" style="height:14px;width:auto;display:block;margin-bottom:5px">
+    </a>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.16em;color:#8C877F;padding-top:2px">STUDIO</span>
+    <nav role="tablist" aria-label="Workspace mode" style="position:absolute;left:50%;top:0;height:56px;transform:translateX(-50%);display:flex;align-items:stretch">
+      <sc-for list="{{modes}}" as="m" hint-placeholder-count="4">
+        <button type="button" role="tab" aria-selected="{{m.selected}}" onClick="{{m.pick}}" title="{{m.title}}" style="position:relative;display:flex;align-items:center;gap:8px;padding:0 15px;background:transparent;border:0;cursor:pointer;color:{{m.color}};transition:color .2s" style-hover="color:#F4F0EB">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8C877F">{{m.n}}</span><span style="font-size:14px;font-weight:500">{{m.label}}</span>
+          <span aria-hidden="true" style="position:absolute;left:15px;right:15px;bottom:10px;height:1px;background:#F4F0EB;transform:scaleX({{m.bar}});transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)"></span>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+      <div style="position:relative">
+        <button type="button" onClick="{{toggleLayers}}" aria-expanded="{{layersOpenStr}}" style="height:32px;display:flex;align-items:center;gap:8px;padding:0 11px;background:rgba(17,17,20,0.8);border:1px solid rgba(244,240,235,0.16);border-radius:3px;font-size:13px;cursor:pointer" style-hover="border-color:rgba(244,240,235,0.45)">
+          <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><path d="M6.5 1 L12 4 L6.5 7 L1 4 Z" style="fill:none;stroke:#F4F0EB;stroke-width:1.1"></path><path d="M1 6.8 L6.5 9.8 L12 6.8" style="fill:none;stroke:#B8B2AA;stroke-width:1.1"></path></svg>Layers
+        </button>
+        <sc-if value="{{layersOpen}}" hint-placeholder-val="{{ false }}">
+          <div role="group" aria-label="Layers" style="position:absolute;right:0;top:40px;width:230px;padding:6px;background:#111114;border:1px solid rgba(244,240,235,0.14);display:flex;flex-direction:column">
+            <sc-for list="{{layers}}" as="l" hint-placeholder-count="5">
+              <button type="button" role="switch" aria-checked="{{l.on}}" onClick="{{l.toggle}}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:34px;padding:0 8px;background:transparent;border:0;cursor:pointer;font-size:13px;color:{{l.c}}" style-hover="background:rgba(244,240,235,0.04)">
+                {{l.label}}<span aria-hidden="true" style="width:26px;height:14px;padding:2px;border:1px solid {{l.tb}};display:flex;justify-content:{{l.j}}"><span style="width:8px;height:8px;background:{{l.k}}"></span></span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <div role="group" aria-label="View" style="display:flex;border:1px solid rgba(244,240,235,0.16);border-radius:3px;overflow:hidden;background:rgba(17,17,20,0.8)">
+        <sc-for list="{{views}}" as="v" hint-placeholder-count="2">
+          <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" title="{{v.title}}" style="height:30px;padding:0 11px;background:{{v.bg}};color:{{v.c}};border:0;font-size:12px;font-weight:500;cursor:pointer">{{v.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </header>
+
+  <!-- Title -->
+  <div data-component="PlaceTitle" style="position:absolute;z-index:10;left:24px;top:74px;pointer-events:none;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.16em;color:#8C877F"><span>PORT ARDEN</span><span aria-hidden="true" style="width:18px;height:1px;background:rgba(244,240,235,0.3)"></span><span style="display:flex;align-items:center;gap:6px"><span style="width:5px;height:5px;background:#FF7A64"></span>SYNTHETIC NETWORK</span></div>
+    <h1 style="margin:0;font-family:'Funnel Display',system-ui,sans-serif;font-weight:400;font-size:{{titleSize}};line-height:0.95;letter-spacing:-0.035em">Harbourside</h1>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#B8B2AA;letter-spacing:0.02em">{{titleMeta}}</div>
+  </div>
+
+  <!-- Observability ledger -->
+  <section aria-label="Observability" data-component="ObservabilityLedger" style="position:absolute;z-index:12;left:16px;bottom:16px;width:{{ledgerW}};background:rgba(14,14,17,0.94);border:1px solid rgba(244,240,235,0.1)">
+    <div style="padding:14px 16px 12px">
+      <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.14em;color:#8C877F"><span>OBSERVABILITY</span><span>{{ledgerTag}}</span></div>
+      <div style="margin-top:8px;display:flex;align-items:baseline;gap:8px;font-family:'Funnel Display',sans-serif;letter-spacing:-0.035em;line-height:1">
+        <span style="font-size:{{numSize}};font-weight:500;font-variant-numeric:tabular-nums;color:{{detColor}}">{{detCount}}</span><span style="font-size:22px;color:#8C877F">/ {{roadCount}}</span>
+        <span style="margin-left:auto;font-family:'Funnel Sans',sans-serif;font-size:13px;letter-spacing:0;color:#B8B2AA;line-height:1.25;text-align:right">roads<br>determined</span>
+      </div>
+      <div role="group" aria-label="Roads by status" style="margin-top:12px;display:flex;gap:2px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="22">
+          <button type="button" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" aria-label="{{c.aria}}" style="flex:1;height:16px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:flex-end"><span style="width:100%;height:{{c.h}};background:{{c.bg}};border:{{c.bd}};transition:height .2s,background .4s"></span></button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(244,240,235,0.08);display:flex;flex-direction:column;padding:4px 0">
+      <sc-for list="{{ledgerRows}}" as="r" hint-placeholder-count="3">
+        <button type="button" onClick="{{r.toggle}}" aria-pressed="{{r.pressed}}" style="display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;height:{{rowH}};padding:0 16px;background:{{r.bg}};border:0;cursor:pointer;text-align:left" style-hover="background:rgba(244,240,235,0.04)">
+          <svg width="26" height="6" viewBox="0 0 26 6" aria-hidden="true"><line x1="0" y1="3" x2="26" y2="3" style="stroke:{{r.c}};stroke-width:2.5;stroke-dasharray:{{r.dash}}"></line></svg>
+          <span style="font-size:13px;color:#F4F0EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.label}} <span style="color:#8C877F;display:{{noteShow}}">{{r.note}}</span></span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:{{r.c}}">{{r.n}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="padding:9px 16px 11px;border-top:1px solid rgba(244,240,235,0.08);display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:4px 10px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#8C877F">
+      <sc-for list="{{sysFacts}}" as="f" hint-placeholder-count="3"><span style="white-space:nowrap">{{f.k}} <span style="color:{{f.c}}">{{f.v}}</span></span></sc-for>
+    </div>
+  </section>
+
+  <!-- Context column: inspector / mode brief -->
+  <aside ref="{{panelRef}}" aria-label="{{panelAria}}" data-component="ContextPanel" style="position:absolute;z-index:12;right:16px;top:64px;width:{{panelW}};max-height:calc(100vh - 128px);overflow:auto;background:rgba(14,14,17,0.95);border:1px solid rgba(244,240,235,0.1)">
+    <sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+      <div data-component="RoadInspector">
+        <div style="display:flex;align-items:stretch;justify-content:space-between;border-bottom:1px solid rgba(244,240,235,0.08)">
+          <div style="display:flex;align-items:center;gap:10px;padding:0 0 0 16px;height:40px">
+            <span style="height:20px;display:flex;align-items:center;padding:0 8px;background:{{selColor}};color:#0B0B0D;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.14em">{{selStatusUpper}}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F">ROAD {{selId}}</span>
+          </div>
+          <button type="button" onClick="{{clearSel}}" aria-label="Close road" style="width:40px;background:transparent;border:0;color:#8C877F;cursor:pointer;font-size:16px" style-hover="color:#F4F0EB">×</button>
+        </div>
+        <div style="padding:14px 16px 4px">
+          <h2 style="margin:0;font-family:'Funnel Display',sans-serif;font-size:28px;font-weight:500;letter-spacing:-0.025em;line-height:1.05">{{selName}}</h2>
+          <div style="margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.55;color:#B8B2AA">{{selFromTo}}</div>
+        </div>
+        <div style="padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid rgba(244,240,235,0.08)">
+          <div style="display:flex;align-items:baseline;gap:10px">
+            <span style="font-family:'Funnel Display',sans-serif;font-size:44px;font-weight:500;letter-spacing:-0.035em;line-height:1;color:{{selColor}};font-variant-numeric:tabular-nums">{{selValue}}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F;line-height:1.4">{{selUnit}}</span>
+          </div>
+          <sc-if value="{{hasRange}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="position:relative;height:22px">
+                <div style="position:absolute;left:0;right:0;top:10px;height:1px;background:rgba(244,240,235,0.18)"></div>
+                <sc-for list="{{rangeTicks}}" as="t" hint-placeholder-count="5"><span style="position:absolute;left:{{t.left}};top:7px;width:1px;height:7px;background:rgba(244,240,235,0.25)"></span></sc-for>
+                <div style="position:absolute;left:{{rangeLeft}};width:{{rangeWidth}};top:4px;height:13px;background:repeating-linear-gradient(135deg,rgba(255,200,87,0.55) 0 2px,rgba(255,200,87,0.12) 2px 5px);border-left:2px solid #FFC857;border-right:2px solid #FFC857"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8C877F"><span>0</span><span style="color:#FFC857">{{rangeText}}</span><span>{{rangeMax}}</span></div>
+            </div>
+          </sc-if>
+          <p style="margin:0;font-size:14px;line-height:1.55;color:#D9D4CC;text-wrap:pretty">{{selExplain}}</p>
+          <sc-if value="{{hasRelation}}" hint-placeholder-val="{{ false }}">
+            <div style="padding:10px 12px;border:1px solid rgba(255,200,87,0.4);display:flex;flex-direction:column;gap:6px">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;color:#8C877F">WHAT IS KNOWN</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;color:#FFC857">{{relationText}}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{hasProof}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:4px">
+              <sc-for list="{{proofChips}}" as="p" hint-placeholder-count="3"><span style="height:22px;display:flex;align-items:center;gap:6px;padding:0 7px;border:1px solid {{p.b}};font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:{{p.c}}"><span style="width:6px;height:6px;background:{{p.dot}}"></span>{{p.t}}</span></sc-for>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{hasResolve}}" hint-placeholder-val="{{ false }}">
+          <div style="padding:14px 16px;border-bottom:1px solid rgba(244,240,235,0.08);display:flex;flex-direction:column;gap:10px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.14em;color:#8C877F">TO RESOLVE IT</span>
+            <span style="font-size:14px;line-height:1.5;color:#F4F0EB;text-wrap:pretty">{{resolveText}}</span>
+            <button type="button" onClick="{{goDiscover}}" style="align-self:flex-start;height:32px;padding:0 12px;background:#F4F0EB;color:#0B0B0D;border:0;border-radius:3px;font-size:13px;font-weight:600;cursor:pointer" style-hover="background:#FFFFFF">Show in Discover</button>
+          </div>
+        </sc-if>
+        <div style="padding:12px 16px 14px;border-bottom:1px solid rgba(244,240,235,0.08)">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.14em;color:#8C877F;margin-bottom:6px">CONNECTED ROADS</div>
+          <sc-for list="{{junctionGroups}}" as="g" hint-placeholder-count="2">
+            <div style="padding:6px 0 4px">
+              <div style="font-size:12px;color:#B8B2AA;margin-bottom:2px"><span style="font-family:'IBM Plex Mono',monospace;color:#F4F0EB">{{g.id}}</span> · {{g.name}}</div>
+              <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+                <button type="button" onClick="{{r.pick}}" onMouseEnter="{{r.enter}}" onMouseLeave="{{r.leave}}" style="width:100%;display:grid;grid-template-columns:18px 40px minmax(0,1fr) auto;align-items:center;gap:6px;height:26px;padding:0;background:transparent;border:0;cursor:pointer;text-align:left;font-size:12.5px" style-hover="background:rgba(244,240,235,0.04)">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F">{{r.dir}}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#F4F0EB">{{r.id}}</span><span style="color:#B8B2AA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.name}}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:{{r.c}}">{{r.v}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <button type="button" onClick="{{toggleEq}}" aria-expanded="{{eqOpenStr}}" style="width:100%;display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 16px;background:transparent;border:0;cursor:pointer;font-size:13px;color:#B8B2AA" style-hover="color:#F4F0EB"><span>Equations behind this road</span><span style="font-family:'IBM Plex Mono',monospace">{{eqIcon}}</span></button>
+        <sc-if value="{{eqOpen}}" hint-placeholder-val="{{ false }}">
+          <div style="padding:0 16px 14px;display:flex;flex-direction:column;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:12px">
+            <sc-for list="{{eqRows}}" as="e" hint-placeholder-count="2"><div style="display:flex;justify-content:space-between;gap:10px;padding:6px 8px;background:#111114"><span style="color:#F4F0EB">{{e.eq}}</span><span style="color:#8C877F">{{e.k}}</span></div></sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{noSel}}" hint-placeholder-val="{{ false }}">
+      <div data-component="ModeBrief">
+        <div style="padding:14px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.14em;color:#8C877F">{{briefKicker}}</div>
+        <h2 style="margin:6px 0 0;padding:0 16px;font-family:'Funnel Display',sans-serif;font-size:26px;font-weight:500;letter-spacing:-0.025em;line-height:1.1">{{briefTitle}}</h2>
+        <p style="margin:8px 0 0;padding:0 16px 14px;font-size:14px;line-height:1.55;color:#D9D4CC;text-wrap:pretty;border-bottom:1px solid rgba(244,240,235,0.08)">{{briefText}}</p>
+        <sc-if value="{{isBlackout}}" hint-placeholder-val="{{ false }}">
+          <div style="padding:6px 16px 10px;display:flex;flex-direction:column">
+            <sc-for list="{{sensorRows}}" as="s" hint-placeholder-count="4">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(244,240,235,0.06)">
+                <span style="font-size:13px;color:#F4F0EB"><span style="font-family:'IBM Plex Mono',monospace;color:{{s.c}}">{{s.id}}</span> · {{s.road}}</span>
+                <button type="button" role="switch" aria-checked="{{s.on}}" onClick="{{s.toggle}}" aria-label="Sensor {{s.id}}" style="width:38px;height:20px;padding:2px;background:transparent;border:1px solid {{s.c}};cursor:pointer;display:flex;justify-content:{{s.j}}"><span style="width:14px;height:14px;background:{{s.c}}"></span></button>
+                <span style="grid-column:1 / -1;font-size:12px;line-height:1.45;color:#8C877F">{{s.note}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="padding:8px 16px 14px;display:flex;flex-direction:column">
+          <sc-for list="{{briefRows}}" as="r" hint-placeholder-count="3">
+            <button type="button" onClick="{{r.pick}}" onMouseEnter="{{r.enter}}" onMouseLeave="{{r.leave}}" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;background:transparent;border:0;border-bottom:1px solid rgba(244,240,235,0.06);cursor:pointer;text-align:left" style-hover="background:rgba(244,240,235,0.03)">
+              <span style="font-size:13.5px;color:#F4F0EB">{{r.title}}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:{{r.c}}">{{r.v}}</span>
+              <span style="grid-column:1 / -1;font-size:12px;color:#8C877F">{{r.sub}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+  </aside>
+
+  <!-- Camera -->
+  <div role="group" aria-label="Camera" data-component="CameraControls" style="position:absolute;z-index:12;right:16px;bottom:16px;display:flex;align-items:center;gap:4px">
+    <div ref="{{compassRef}}" title="North" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(244,240,235,0.14);background:rgba(14,14,17,0.9)">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g ref="{{needleRef}}" style="transform-origin:9px 9px"><path d="M9 2 L12 10 L9 8.6 L6 10 Z" style="fill:#F4F0EB"></path><text x="9" y="16.5" style="fill:#8C877F;font-family:'IBM Plex Mono',monospace;font-size:5px;text-anchor:middle">N</text></g></svg>
+    </div>
+    <sc-for list="{{camButtons}}" as="b" hint-placeholder-count="5">
+      <button type="button" onClick="{{b.go}}" aria-label="{{b.aria}}" title="{{b.aria}}" style="width:34px;height:34px;background:rgba(14,14,17,0.9);border:1px solid rgba(244,240,235,0.14);cursor:pointer;font-size:14px;color:#B8B2AA" style-hover="border-color:#F4F0EB;color:#F4F0EB">{{b.label}}</button>
+    </sc-for>
+  </div>
+  <div aria-hidden="true" style="position:absolute;z-index:11;left:{{hintLeft}};right:300px;bottom:26px;display:{{hintShow}};text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;color:rgba(184,178,170,0.6);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{hint}}</div>
+
+  <!-- Loading -->
+  <div data-layer="Loading" aria-hidden="{{loadedStr}}" style="position:absolute;inset:0;z-index:50;background:#0B0B0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:{{loadOp}};pointer-events:{{loadPE}};transition:opacity .9s ease">
+    <img src="assets/brand/flux-symbol-light.svg" alt="" style="width:44px;height:44px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.2em;color:#8C877F">{{loadText}}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+/* FLUX Studio v2 — workspace shell. Scene: studio/scene3d.js · Solver: studio/solver.js · Data: studio/harbourside.js */
+const INK='#F4F0EB',INK2='#B8B2AA',INK3='#8C877F',GREEN='#86FF9A',AMBER='#FFC857',CORAL='#FF7A64';
+const STATUS={measured:['Measured',GREEN,'■'],inferred:['Calculated',GREEN,'='],forced:['Forced to 0',GREEN,'≥0'],unresolved:['Unresolved',AMBER,'?'],conflict:['Conflict',CORAL,'!'],infeasible:['Infeasible',CORAL,'!'],unsolved:['Not solved',INK3,'·']};
+const MODES=[['model','Model'],['solve','Solve'],['discover','Discover'],['blackout','Blackout']];
+const fmt=v=>v==null?'?':Number(v).toLocaleString('en-US');
+const DET=['measured','inferred','forced'];
+
+function humanRelation(rel){
+  if(!rel) return '';
+  const [lhs,rhs]=rel.split(' = '); const c=parseFloat(String(rhs).replace('−','-').replace(/,/g,''));
+  const s=lhs.replace(/\s/g,'').replace(/−/g,'-'); const P=[],N=[];
+  (s.match(/[+-]?(?:\d+(?:\.\d+)?·)?[A-Za-z0-9]+/g)||[]).forEach(t=>{ const neg=t[0]==='-'; const body=t.replace(/^[+-]/,''); (neg?N:P).push(body); });
+  const side=a=>a.join(' + ');
+  if(c<0) return `${side(N)} = ${side(P)} + ${fmt(-c)}`;
+  if(!N.length) return `${side(P)} = ${fmt(c)}`;
+  return c===0?`${side(P)} = ${side(N)}`:`${side(P)} = ${side(N)} + ${fmt(c)}`;
+}
+
+class Component extends DCLogic {
+  state={loaded:false,loadText:'LOADING HARBOURSIDE',mode:'solve',sel:'QS2',hover:null,focus:null,active:null,view:'3d',layersOpen:false,
+    layers:{buildings:true,relief:true,values:true,dots:true,districts:true},eqOpen:false,vw:1440,dragging:false};
+  canvasRef=React.createRef(); panelRef=React.createRef(); flagRef=React.createRef(); leaderRef=React.createRef(); flagBoxRef=React.createRef(); compRef=React.createRef();
+  connRef=React.createRef(); connPathRef=React.createRef(); connDotRef=React.createRef(); needleRef=React.createRef(); compassRef=React.createRef();
+  refs={}; ref(k){ return this.refs[k]||(this.refs[k]=React.createRef()); }
+  rm(){ return typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  async componentDidMount(){
+    const base=new URL('.',document.baseURI).href;
+    try{
+      const [Sol,Data,Scene]=await Promise.all([import(base+'studio/solver.js'),import(base+'studio/harbourside.js'),import(base+'studio/scene3d.js')]);
+      this.Sol=Sol; this.D=Data; this.Scene=Scene;
+      this.allSensors=new Set(Data.SENSORS.map(s=>s.id));
+      this.resAll=Sol.solve(Data.buildNetwork(this.allSensors));
+      this.setState({active:new Set(this.allSensors),loadText:'BUILDING THE CITY'});
+      await Promise.resolve();
+      this.sc=await Scene.createScene(this.canvasRef.current,{NODES:Data.NODES,EDGES:Data.EDGES,SENSORS:Data.SENSORS},{reducedMotion:this.rm()});
+    }catch(err){ console.error(err); this.setState({loadText:'COULD NOT START WEBGL'}); return; }
+    this.sc.onFrame(()=>this.placeLabels());
+    this.onResize=()=>{ this.sc.resize(); this.setState({vw:window.innerWidth}); this.syncPad(); };
+    window.addEventListener('resize',this.onResize); this.onResize();
+    const cv=this.canvasRef.current;
+    cv.addEventListener('pointerdown',this.pDown); window.addEventListener('pointermove',this.pMove); window.addEventListener('pointerup',this.pUp);
+    cv.addEventListener('wheel',this.onWheel,{passive:false}); cv.addEventListener('contextmenu',e=>e.preventDefault());
+    cv.addEventListener('pointerleave',()=>{ if(!this.drag) this.setHover(null); });
+    this.onKey=e=>this.key(e); window.addEventListener('keydown',this.onKey);
+    this.sync(false); window.__flux=this;
+    this.setState({loaded:true});
+  }
+  componentWillUnmount(){ if(this.sc) this.sc.dispose(); window.removeEventListener('resize',this.onResize); window.removeEventListener('pointermove',this.pMove); window.removeEventListener('pointerup',this.pUp); window.removeEventListener('keydown',this.onKey); }
+  componentDidUpdate(pp,ps){ const s=this.state; if(!this.sc) return;
+    if(ps.mode!==s.mode||ps.active!==s.active||ps.sel!==s.sel||ps.focus!==s.focus||ps.hover!==s.hover||ps.layers!==s.layers) this.sync(ps.sel!==s.sel); }
+
+  /* ---------- model ---------- */
+  results(){ if(!this.Sol||!this.state.active) return null; const k=[...this.state.active].sort().join(',');
+    if(this._rk!==k){ this._rk=k; this._res=this.Sol.solve(this.D.buildNetwork(this.state.active)); } return this._res; }
+  looks(){ const s=this.state, R=this.results(), D=this.D; if(!R) return {}; const out={};
+    D.EDGES.forEach(e=>{ const i=R.names.indexOf(e.id);
+      if(s.mode==='model'){ const sn=D.SENSORS.find(x=>x.road===e.id&&s.active.has(x.id)); out[e.id]=sn?{status:'measured',value:e.truth}:{status:'unsolved',value:null}; return; }
+      const st=R.status[i]; const ai=this.resAll.names.indexOf(e.id);
+      out[e.id]={status:st,value:R.value[i],lost:s.mode==='blackout'&&DET.includes(this.resAll.status[ai])&&!DET.includes(st)}; });
+    return out; }
+  focusSet(){ const s=this.state; if(!s.focus) return s.mode==='discover'?new Set(Object.entries(this.looks()).filter(([k,v])=>v.status==='unresolved').map(([k])=>k)):null;
+    return new Set(Object.entries(this.looks()).filter(([k,v])=>(s.focus==='inferred'?['inferred','forced']:[s.focus]).includes(v.status)).map(([k])=>k)); }
+  discoverPlan(){ const R=this.results(); if(!R) return []; const groups=[]; const seen=new Set();
+    R.recommendations.forEach(r=>{ const key=r.gainIds.slice().sort().join(','); if(seen.has(key)) return; seen.add(key); groups.push(r); });
+    return groups; }
+  greedyPlan(){ const R=this.results(); if(!R||!R.counts.unresolved) return []; const net=this.D.buildNetwork(this.state.active); const picks=[];
+    for(let k=0;k<4;k++){ const r=this.Sol.solve(net); if(!r.counts.unresolved||!r.recommendations.length) break; const b=r.recommendations[0]; picks.push(b.id); net.measurements[b.id]={value:0,active:true}; }
+    return picks; }
+  sync(selChanged){
+    const s=this.state, sc=this.sc; const look=this.looks(); sc.setLook(look); sc.setSelected(s.sel); sc.setHover(s.hover);
+    const fs=this.focusSet(); sc.setFocus(fs&&fs.size?fs:null, s.focus==='measured'||s.focus==='inferred'?GREEN:AMBER);
+    const map={}; this.D.SENSORS.forEach(x=>map[x.id]=s.active.has(x.id)?'on':'off'); sc.setSensorState(map);
+    sc.setCandidates(s.mode==='discover'?this.discoverPlan().map(r=>r.id):[]);
+    sc.setLayers({buildings:s.layers.buildings,relief:s.layers.relief,dots:s.layers.dots&&s.mode!=='model'});
+    this.syncPad();
+    if(selChanged&&s.sel) sc.frameEdge(s.sel);
+  }
+  syncPad(){ if(!this.sc) return; const wide=window.innerWidth>=900; this.sc.setPad(wide?(this.state.vw<1200?158:176):0,-10); }
+
+  /* ---------- input ---------- */
+  pos(e){ const r=this.canvasRef.current.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+  pDown=(e)=>{ if(!this.sc) return; this.canvasRef.current.focus({preventScroll:true}); const [x,y]=this.pos(e); const c=this.sc.cam;
+    this.drag={x,y,orbit:e.button===2||e.shiftKey||e.altKey,moved:false,tx:c.goal.tx,tz:c.goal.tz,yaw:c.goal.yaw,pitch:c.goal.pitch}; this.setState({layersOpen:false}); };
+  pMove=(e)=>{ if(!this.sc) return; const [x,y]=this.pos(e); const D=this.drag;
+    if(!D){ if(e.target===this.canvasRef.current){ const now=performance.now(); if(now-(this._ht||0)>40){ this._ht=now; const h=this.sc.pick(x,y); this.setHover(h&&h.type==='edge'?h.id:null); this._hoverSensor=h&&h.type==='sensor'?h.id:null; } } return; }
+    const dx=x-D.x, dy=y-D.y; if(!D.moved&&Math.abs(dx)+Math.abs(dy)<4) return; if(!D.moved){ D.moved=true; this.setState({dragging:true}); }
+    const c=this.sc.cam;
+    if(D.orbit){ c.goal.yaw=D.yaw-dx*0.005; c.goal.pitch=Math.max(0.32,Math.min(1.5,D.pitch+dy*0.004)); return; }
+    const w=this.sc.worldPerPx(), yaw=c.cur.yaw, sp=Math.max(0.35,Math.sin(c.cur.pitch));
+    const rx=Math.cos(yaw), rz=-Math.sin(yaw), fx=-Math.sin(yaw), fz=-Math.cos(yaw);
+    c.goal.tx=D.tx-rx*dx*w+fx*dy*w/sp; c.goal.tz=D.tz-rz*dx*w+fz*dy*w/sp; c.cur.tx=c.goal.tx; c.cur.tz=c.goal.tz; };
+  pUp=()=>{ const D=this.drag; this.drag=null; if(!D) return; if(D.moved){ this.setState({dragging:false}); return; }
+    const h=this.sc.pick(D.x,D.y); if(!h){ this.setState({sel:null}); return; }
+    if(h.type==='sensor'){ const sn=this.D.SENSORS.find(q=>q.id===h.id); if(this.state.mode==='blackout') this.toggleSensor(h.id); this.select(sn.road); return; }
+    this.select(h.id); };
+  onWheel=(e)=>{ e.preventDefault(); if(!this.sc) return; const g=this.sc.cam.goal; g.dist=Math.max(320,Math.min(3200,g.dist*Math.exp(e.deltaY*0.0012))); };
+  key(e){ const t=(e.target.tagName||'').toLowerCase(); if(t==='input') return; const k=e.key.toLowerCase();
+    if(['1','2','3','4'].includes(k)){ this.setMode(MODES[+k-1][0]); return; }
+    if(k==='escape'){ if(this.state.layersOpen) this.setState({layersOpen:false}); else this.setState({sel:null,focus:null}); return; }
+    if(k==='p'){ this.setView(this.state.view==='3d'?'plan':'3d'); } }
+  onCanvasKey(e){ if(!this.sc) return; const g=this.sc.cam.goal; const st={arrowleft:[-60,0],arrowright:[60,0],arrowup:[0,-60],arrowdown:[0,60]}[e.key.toLowerCase()];
+    if(st){ e.preventDefault(); g.tx+=st[0]; g.tz+=st[1]; } if(e.key==='+'||e.key==='=') g.dist*=0.8; if(e.key==='-') g.dist*=1.25; }
+  setHover(id){ if(this.state.hover!==id) this.setState({hover:id}); }
+  select(id){ this.setState({sel:id,eqOpen:false}); }
+  setMode(m){ this.setState({mode:m,focus:null}); }
+  setView(v){ this.setState({view:v}); this.sc&&this.sc.setPlan(v==='plan'); }
+  toggleSensor(id){ const a=new Set(this.state.active); a.has(id)?a.delete(id):a.add(id); this.setState({active:a}); }
+
+  /* ---------- per-frame label placement ---------- */
+  placeLabels(){
+    const sc=this.sc, s=this.state, D=this.D; if(!sc) return; const W=window.innerWidth, H=window.innerHeight;
+    const placed=[]; const reserve=(x,y,w,h)=>placed.push([x,y,w,h]); const hits=(x,y,w,h)=>placed.some(([a,b,c,d])=>x<a+c&&x+w>a&&y<b+d&&y+h>b);
+    const panel=this.panelRef.current?this.panelRef.current.getBoundingClientRect():null; if(panel) reserve(panel.left-6,panel.top,panel.width+12,panel.height);
+    const lg=document.querySelector('[data-component=ObservabilityLedger]'); if(lg){ const b=lg.getBoundingClientRect(); reserve(b.left-6,b.top-6,b.width+12,b.height+12); } const tt=document.querySelector('[data-component=PlaceTitle]'); if(tt){ const b=tt.getBoundingClientRect(); reserve(b.left,b.top,b.width+10,b.height+6); } reserve(0,0,W,58); reserve(W-260,H-60,260,60);
+    const put=(el,p,ox,oy,show)=>{ if(!el) return; if(!show||!p.ok){ el.style.transform='translate(-9999px,0)'; return; } el.style.transform=`translate(${Math.round(p.x+ox)}px,${Math.round(p.y+oy)}px)`; };
+    // flag
+    let flagRect=null;
+    if(s.sel&&sc.edgeInfo[s.sel]){ const I=sc.edgeInfo[s.sel]; const p=sc.project(I.mid.x,I.mid.y,I.mid.z);
+      const box0=this.flagBoxRef.current, ld=this.leaderRef.current; const bw=196, bh=box0?box0.offsetHeight||130:130; let placedOk=false;
+      if(p.ok&&box0&&ld){
+        const cands=[]; const Lmax=118, Lmin=28;
+        const above=Math.max(Lmin,Math.min(Lmax,p.y-64-bh-8));
+        [['up',above,0],['up',above,-bw],['down',Lmin+12,0],['down',Lmin+12,-bw],['up',Lmax,0],['up',Lmax,-bw]].forEach(c=>cands.push(c));
+        for(const [dir,L,ox] of cands){ const top=dir==='up'?-L-bh:L; const bx=p.x+ox, by=p.y+top;
+          if(bx<8||bx+bw>W-8||by<62||by+bh>H-8) continue; if(hits(bx-4,by-4,bw+8,bh+8)) continue;
+          box0.style.left=ox+'px'; box0.style.top=top+'px'; ld.style.top=(dir==='up'?-L:0)+'px'; ld.style.height=L+'px';
+          put(this.flagRef.current,p,0,0,true); reserve(bx-6,by-6,bw+12,bh+12); flagRect=[bx,by,bw,bh]; placedOk=true; break; }
+      }
+      if(!placedOk){ if(p.ok&&p.x>0&&p.y>62&&p.x<W&&p.y<H&&box0&&ld){ ld.style.height='0px'; box0.style.top='-9999px'; put(this.flagRef.current,p,0,0,true); } else put(this.flagRef.current,{ok:false}); }
+      const box=this.flagBoxRef.current, path=this.connPathRef.current, dot=this.connDotRef.current;
+      if(box&&path&&panel&&p.ok&&W>=900&&flagRect){ const b=box.getBoundingClientRect(); const x1=b.right, y1=b.top+10, x2=panel.left, y2=panel.top+20; const mx=x1+Math.max(16,(x2-x1)*0.5);
+        path.setAttribute('d',x2>x1+8&&y1>62?`M${x1} ${y1} L${mx} ${y1} L${mx} ${y2} L${x2} ${y2}`:''); dot.setAttribute('cx',x2>x1+8&&y1>62?x2:-99); dot.setAttribute('cy',y2); }
+      else if(path){ path.setAttribute('d',''); dot&&dot.setAttribute('cx',-99); }
+      const cp=sc.project(I.a.x+(I.b.x-I.a.x)*0.12,48,I.a.z+(I.b.z-I.a.z)*0.12); put(this.compRef.current,cp,-20,-46,cp.ok&&!hits(cp.x-24,cp.y-50,48,62));
+    } else { put(this.flagRef.current,{ok:false}); if(this.connPathRef.current) this.connPathRef.current.setAttribute('d',''); put(this.compRef.current,{ok:false}); }
+    // sensors
+    D.SENSORS.forEach(sn=>{ const o=sc.sensors[sn.id]; const p=sc.project(o.top.x,o.top.y,o.top.z); const el=this.ref('sens:'+sn.id).current; const ok=p.ok&&!hits(p.x-2,p.y-46,70,46); put(el,p,0,-46,ok); if(ok) reserve(p.x-2,p.y-46,70,46); });
+    // candidates
+    if(s.mode==='discover') this.discoverPlan().forEach(r=>{ const o=sc.sensors['cand:'+r.id]; const p=sc.project(o.top.x,o.top.y,o.top.z); const el=this.ref('cand:'+r.id).current; const ok=p.ok&&!hits(p.x-2,p.y-68,130,68); put(el,p,0,-68,ok); if(ok) reserve(p.x-2,p.y-68,130,68); });
+    // chips (priority)
+    const L=this.looks(); const order=D.EDGES.map(e=>e.id).sort((a,b)=>(a===s.hover?-1:0)-(b===s.hover?-1:0)||((L[a]||{}).status==='unresolved'?-1:0)-((L[b]||{}).status==='unresolved'?-1:0));
+    order.forEach(id=>{ const el=this.ref('chip:'+id).current; if(!el) return; if(id===s.sel||!s.layers.values){ put(el,{ok:false}); return; } const I=sc.edgeInfo[id]; const p=sc.project(I.mid.x,I.mid.y,I.mid.z);
+      const w=el.offsetWidth||70, h=20; const x=p.x-w/2, y=p.y-h/2; const ok=p.ok&&x>0&&y>0&&x+w<W&&y+h<H&&!hits(x-3,y-3,w+6,h+6); put(el,p,-w/2,-h/2,ok); if(ok) reserve(x-3,y-3,w+6,h+6);
+      el.style.opacity=(this._fs&&!this._fs.has(id))?'0.35':'1'; });
+    // boundary tags
+    Object.entries(sc.bArrows).forEach(([nid,b])=>{ const el=this.ref('bnd:'+nid).current; const p=sc.project(b.far[0],b.far[1]+4,b.far[2]); const w=el?el.offsetWidth:90; const ok=p.ok&&p.x>w/2&&p.x<W-w/2&&p.y>70&&p.y<H-20&&!hits(p.x-w/2,p.y-10,w,20); put(el,p,-w/2,-10,ok&&s.mode!=='model'); if(ok) reserve(p.x-w/2,p.y-10,w,20); });
+    // districts
+    if(D.DISTRICTS) D.DISTRICTS.forEach((d,i)=>{ const el=this.ref('dist:'+i).current; const p=sc.project(d.x,2,d.z); const w=el?el.offsetWidth:100; const ok=s.layers.districts&&p.ok&&!hits(p.x-w/2,p.y-7,w,14)&&p.y>60; put(el,p,-w/2,-7,ok); });
+    if(this.needleRef.current) this.needleRef.current.style.transform=`rotate(${(sc.cam.cur.yaw*180/Math.PI).toFixed(1)}deg)`;
+  }
+
+  /* ---------- view model ---------- */
+  renderVals(){
+    const s=this.state, D=this.D, R=this.results(); const ready=!!(D&&R); const compact=s.vw<1200||(typeof window!=='undefined'&&window.innerHeight<760);
+    const EDGES=ready?D.EDGES:[], NODES=ready?D.NODES:[], SENSORS=ready?D.SENSORS:[];
+    const L=ready?this.looks():{}; const fs=ready?this.focusSet():null; this._fs=fs;
+    const eById=Object.fromEntries(EDGES.map(e=>[e.id,e])), nById=Object.fromEntries(NODES.map(n=>[n.id,n]));
+    const cnt={measured:0,inferred:0,unresolved:0,unsolved:0,conflict:0}; EDGES.forEach(e=>{ const st=(L[e.id]||{}).status; if(st==='forced') cnt.inferred++; else if(cnt[st]!=null) cnt[st]++; });
+    const det=cnt.measured+cnt.inferred, n=EDGES.length;
+    const modes=MODES.map(([id,label],i)=>({n:'0'+(i+1),label,title:label+' ('+(i+1)+')',selected:s.mode===id?'true':'false',bar:s.mode===id?1:0,color:s.mode===id?INK:INK3,pick:()=>this.setMode(id)}));
+    const views=[['3d','3D','Perspective view (P)'],['plan','Plan','Top-down plan (P)']].map(([id,label,title])=>({label,title,pressed:s.view===id?'true':'false',bg:s.view===id?INK:'transparent',c:s.view===id?'#0B0B0D':INK2,pick:()=>this.setView(id)}));
+    const LAYERS=[['buildings','Buildings'],['relief','Terrain relief'],['values','Road values'],['dots','Traffic dots (illustrative)'],['districts','Place names']];
+    const layers=LAYERS.map(([k,label])=>{ const on=s.layers[k]; return {label,on:on?'true':'false',c:on?INK:INK3,tb:on?'rgba(244,240,235,0.5)':'rgba(244,240,235,0.2)',k:on?INK:INK3,j:on?'flex-end':'flex-start',toggle:()=>this.setState(x=>({layers:{...x.layers,[k]:!x.layers[k]}}))}; });
+
+    const statusOf=id=>(L[id]||{}).status||'unsolved'; const colorOf=id=>STATUS[statusOf(id)][1];
+    const chips=EDGES.map(e=>{ const st=statusOf(e.id), v=(L[e.id]||{}).value; return {id:e.id,ref:this.ref('chip:'+e.id),glyph:STATUS[st][2],color:STATUS[st][1],border:st==='unsolved'?'rgba(244,240,235,0.18)':STATUS[st][1]+'66',v:DET.includes(st)?fmt(v):st==='unresolved'?'':'',pick:()=>this.select(e.id),enter:()=>this.setHover(e.id),leave:()=>this.setHover(null)}; });
+    const sensorTags=SENSORS.map(sn=>{ const on=s.active?s.active.has(sn.id):true; return {id:sn.id,ref:this.ref('sens:'+sn.id),state:on?'':' OFFLINE',bg:on?GREEN:CORAL,fg:'#0B0B0D',pick:()=>{ if(s.mode==='blackout') this.toggleSensor(sn.id); this.select(sn.road); }}; });
+    const plan=ready&&s.mode==='discover'?this.discoverPlan():[];
+    const candTags=EDGES.map(e=>{ const r=plan.find(p=>p.id===e.id); return r?{id:e.id,gain:r.gain,gainText:'+'+r.gain+(r.gain===1?' road':' roads'),ref:this.ref('cand:'+e.id),pick:()=>this.select(e.id)}:null; }).filter(Boolean);
+    const boundaryTags=NODES.filter(nd=>nd.inflow||nd.outflow).map(nd=>({ref:this.ref('bnd:'+nd.id),dir:nd.inflow?'IN':'OUT',v:fmt(nd.inflow||nd.outflow),show:'flex'}));
+    const districtLabels=ready&&D.DISTRICTS?D.DISTRICTS.map((d,i)=>({t:d.t,ref:this.ref('dist:'+i),c:d.water?'rgba(184,178,170,0.4)':'rgba(244,240,235,0.42)'})):[];
+
+    // ledger
+    const blackout=s.mode==='blackout'; const allDet=ready?this.resAll.counts.determined:0;
+    const ledgerRows=[['measured','Measured',GREEN,'none',cnt.measured,'by sensors'],['inferred','Calculated',GREEN,'7 3',cnt.inferred,'from conservation'],['unresolved','Unresolved',AMBER,'3 3',cnt.unresolved,'value unknown']].map(([k,label,c,dash,v,note])=>({label,note,c,dash,n:String(v),pressed:s.focus===k?'true':'false',bg:s.focus===k?'rgba(244,240,235,0.06)':'transparent',toggle:()=>this.setState(x=>({focus:x.focus===k?null:k}))}));
+    const order=EDGES.map(e=>e.id).sort((a,b)=>['measured','inferred','forced','unresolved','conflict','infeasible','unsolved'].indexOf(statusOf(a))-['measured','inferred','forced','unresolved','conflict','infeasible','unsolved'].indexOf(statusOf(b)));
+    const cells=order.map(id=>{ const st=statusOf(id), c=STATUS[st][1]; const on=id===s.sel||id===s.hover; const lost=(L[id]||{}).lost;
+      return {aria:`${id} ${eById[id].name}: ${STATUS[st][0]}`,h:on?'16px':'10px',bg:st==='unresolved'?'transparent':st==='inferred'||st==='forced'?`repeating-linear-gradient(90deg,${c} 0 3px,rgba(134,255,154,0.35) 3px 5px)`:st==='unsolved'?'rgba(244,240,235,0.14)':c,bd:st==='unresolved'?`1px solid ${lost?'rgba(255,122,100,0.8)':'rgba(255,200,87,0.65)'}`:'0',pick:()=>this.select(id),enter:()=>this.setHover(id),leave:()=>this.setHover(null)}; });
+    const sysFacts=ready?[{k:'rank',v:`${R.rank}/${n}`,c:INK},{k:'system',v:R.consistent?'consistent':'conflict',c:R.consistent?GREEN:CORAL},{k:'x ≥ 0',v:R.feasible===false?'infeasible':'feasible',c:R.feasible===false?CORAL:GREEN}]:[];
+    const ledgerTag=s.mode==='model'?'NOT SOLVED':blackout?`WAS ${allDet}/${n}`:'SOLVED';
+
+    // selection
+    const sel=s.sel&&eById[s.sel]?eById[s.sel]:null; const si=sel&&R?R.names.indexOf(sel.id):-1; const sst=sel?statusOf(sel.id):'unsolved'; const sv=sel?(L[sel.id]||{}).value:null;
+    const selColor=STATUS[sst][1]; const sensorOn=sel?SENSORS.find(x=>x.road===sel.id):null;
+    let selExplain='', relationText='', proofChips=[], resolveText='', range=null;
+    if(sel&&R){
+      if(s.mode==='model') selExplain=sensorOn&&s.active.has(sensorOn.id)?`Sensor ${sensorOn.id} supplies a reading for this road. Switch to Solve to see what it reveals elsewhere.`:'An unknown in the model. Solve to find out whether the readings determine it.';
+      else if(sst==='measured'){ const inf=(R.influence[sel.id]||[]).filter(x=>x!==sel.id); selExplain=`Counted directly by sensor ${sensorOn?sensorOn.id:''}. The reading is synthetic. ${inf.length?`If this sensor goes offline, ${inf.length+1} roads lose their value.`:'Other readings also cover this road.'}`;
+        proofChips=[{t:(sensorOn?sensorOn.id:'sensor')+' · synthetic reading',c:GREEN,b:'rgba(134,255,154,0.45)',dot:GREEN},...inf.slice(0,6).map(id=>({t:'holds '+id,c:INK2,b:'rgba(244,240,235,0.16)',dot:'rgba(134,255,154,0.6)'}))]; }
+      else if(sst==='inferred'||sst==='forced'){ const src=R.sourceLabels[si]||[]; const js=src.filter(x=>x.startsWith('Junction')).map(x=>x.slice(9)); const ss=src.filter(x=>x.startsWith('Sensor')).map(x=>{ const road=x.split(' ')[1]; const q=SENSORS.find(z=>z.road===road); return q?q.id:road; });
+        selExplain=ss.length?`No sensor on this road. FLUX worked it out from ${ss.length} sensor reading${ss.length>1?'s':''} and conservation at ${js.length} junction${js.length>1?'s':''}: vehicles entering a junction must leave it.`:`No sensor needed. The boundary flows and conservation at ${js.length} junction${js.length>1?'s':''} leave only one possible value.`;
+        proofChips=[...ss.map(t=>({t,c:GREEN,b:'rgba(134,255,154,0.45)',dot:GREEN})),...js.map(t=>({t:'junction '+t,c:INK2,b:'rgba(244,240,235,0.16)',dot:'rgba(244,240,235,0.5)'}))]; }
+      else if(sst==='unresolved'){ selExplain='The readings fix how this road relates to its neighbours, not what it carries. More than one traffic pattern fits, so FLUX does not pick one.'; relationText=humanRelation(R.relation[si]); range=R.range[si];
+        const recs=R.recommendations.filter(r=>r.gainIds.includes(sel.id)); const best=recs[0];
+        if(best){ const names=best.gainIds.map(id=>eById[id].name+' ('+id+')'); resolveText=best.id===sel.id?`A sensor on this road would also reveal ${best.gainIds.filter(x=>x!==sel.id).map(id=>id).join(' and ')||'nothing else'}.`:`One reading on ${eById[best.id].name} (${best.id}) would determine ${best.gain} roads, including this one.`; } }
+    }
+    const rangeMax=range?Math.max(range[1]===Infinity?range[0]*2:range[1],1)*1.25:1; const rm=Math.ceil(rangeMax/250)*250;
+    const flagRows=sel?[{k:'ID',v:sel.id,c:INK},{k:'VALUE',v:DET.includes(sst)?fmt(sv)+' veh/h':'unknown',c:selColor},range?{k:'RANGE',v:`${fmt(range[0])}–${fmt(range[1])}`,c:AMBER}:{k:'SOURCE',v:sst==='measured'?(sensorOn?sensorOn.id:'sensor'):sst==='inferred'?'conservation':'—',c:INK2},{k:'FLOW',v:`${sel.from} → ${sel.to}`,c:INK2}]:[];
+    const junctionGroups=sel?[sel.from,sel.to].map(nid=>{ const nd=nById[nid]; const rows=EDGES.filter(e=>(e.from===nid||e.to===nid)&&e.id!==sel.id).map(e=>{ const st=statusOf(e.id); return {dir:e.to===nid?'in':'out',id:e.id,name:e.name,v:DET.includes(st)?fmt((L[e.id]||{}).value):STATUS[st][2],c:STATUS[st][1],pick:()=>this.select(e.id),enter:()=>this.setHover(e.id),leave:()=>this.setHover(null)}; });
+      if(nd.inflow) rows.push({dir:'in',id:'ext',name:'Boundary inflow',v:fmt(nd.inflow),c:INK,pick:()=>{},enter:()=>{},leave:()=>{}}); if(nd.outflow) rows.push({dir:'out',id:'ext',name:'Boundary outflow',v:fmt(nd.outflow),c:INK,pick:()=>{},enter:()=>{},leave:()=>{}});
+      return {id:nid,name:nd.name,rows}; }):[];
+    const eqRows=sel&&R?R.equations.filter(q=>q.kind==='junction'&&(q.id===sel.from||q.id===sel.to)).map(q=>({eq:q.eq,k:'junction '+q.id})).concat(R.equations.filter(q=>q.kind==='measure'&&q.id===sel.id).map(q=>({eq:q.eq,k:'sensor'}))):[];
+
+    // brief (no selection)
+    let briefKicker='',briefTitle='',briefText='',briefRows=[],sensorRows=[];
+    const pickRow=(id,sub)=>({title:`${eById[id].name}`,v:id,c:colorOf(id),sub,pick:()=>this.select(id),enter:()=>this.setHover(id),leave:()=>this.setHover(null)});
+    if(ready){
+      if(s.mode==='model'){ briefKicker='MODEL · STRUCTURE'; briefTitle='17 junctions, 22 one-way roads'; briefText=`Every road is an unknown and every junction an equation. ${SENSORS.length} sensors and 7 boundary flows anchor the system.`;
+        briefRows=NODES.filter(x=>x.inflow||x.outflow).map(x=>({title:x.name,v:(x.inflow?'+':'−')+fmt(x.inflow||x.outflow),c:INK,sub:`Junction ${x.id} · boundary ${x.inflow?'inflow':'outflow'}`,pick:()=>{},enter:()=>{},leave:()=>{}})); }
+      else if(s.mode==='solve'){ briefKicker='SOLVE · RESULT'; briefTitle=cnt.unresolved?'Partially observable':'Fully observable';
+        briefText=cnt.unresolved?`${det} of ${n} roads are determined from ${s.active.size} sensors. ${cnt.unresolved} roads around the harbour remain unresolved: the readings fix how they relate, not what they carry.`:'Every road is determined.';
+        briefRows=EDGES.filter(e=>statusOf(e.id)==='unresolved').map(e=>pickRow(e.id,humanRelation(R.relation[R.names.indexOf(e.id)]))); }
+      else if(s.mode==='discover'){ const gp=this.greedyPlan(); briefKicker='DISCOVER · SENSOR PLACEMENT'; briefTitle=gp.length?`${gp.length} reading${gp.length>1?'s':''} would resolve Harbourside`:'Nothing left to resolve';
+        briefText=gp.length?`Measuring ${gp.map(id=>eById[id].name+' ('+id+')').join(' and ')} would determine all ${n} roads. A suggestion is not a reading: values appear only once a sensor reports.`:'Every road is already determined.';
+        briefRows=plan.map(r=>({title:`Measure ${eById[r.id].name}`,v:'+'+r.gain,c:INK,sub:'reveals '+r.gainIds.join(', '),pick:()=>this.select(r.id),enter:()=>this.setHover(r.id),leave:()=>this.setHover(null)})); }
+      else { const lost=allDet-det; briefKicker='BLACKOUT · SENSOR FAILURE'; briefTitle=lost?`${lost} road${lost>1?'s':''} went dark`:'All sensors reporting';
+        briefText=lost?`Visibility fell from ${allDet} to ${det} of ${n} roads. Roads pulsing coral lost their value when their sensors stopped reporting.`:'Switch a sensor off here or on the map to see what depends on it.';
+        sensorRows=SENSORS.map(sn=>{ const on=s.active.has(sn.id); const inf=(this.resAll.influence[sn.road]||[]); return {id:sn.id,road:eById[sn.road].name+' ('+sn.road+')',on:on?'true':'false',c:on?GREEN:CORAL,j:on?'flex-end':'flex-start',note:on?`Holds ${inf.length} road${inf.length>1?'s':''}: ${inf.join(', ')}`:'Offline',toggle:()=>this.toggleSensor(sn.id)}; }); }
+    }
+    const camButtons=[['+','Zoom in',()=>{ const g=this.sc.cam.goal; g.dist=Math.max(320,g.dist*0.78); }],['−','Zoom out',()=>{ const g=this.sc.cam.goal; g.dist=Math.min(3200,g.dist*1.28); }],['↺','Rotate left',()=>{ this.sc.cam.goal.yaw+=0.3; }],['↻','Rotate right',()=>{ this.sc.cam.goal.yaw-=0.3; }],['◎','Reset view',()=>{ this.sc.reset(); this.setState({view:'3d'}); }]].map(([label,aria,go])=>({label,aria,go:()=>this.sc&&go()}));
+    const hint=s.mode==='blackout'?'Click a sensor to switch it off · Right-drag to orbit':'Drag to pan · Right-drag to orbit · Scroll to zoom · Click a road';
+    return {
+      canvasRef:this.canvasRef,panelRef:this.panelRef,flagRef:this.flagRef,leaderRef:this.leaderRef,flagBoxRef:this.flagBoxRef,compRef:this.compRef,connRef:this.connRef,connPathRef:this.connPathRef,connDotRef:this.connDotRef,needleRef:this.needleRef,compassRef:this.compassRef,
+      canvasAria:`Harbourside, Port Arden. Synthetic road network: ${det} of ${n} roads determined. Arrow keys pan, plus and minus zoom.`,onCanvasKey:e=>this.onCanvasKey(e),
+      cursor:s.dragging?'grabbing':s.hover?'pointer':'grab',
+      modes,views,layers,layersOpen:s.layersOpen,layersOpenStr:s.layersOpen?'true':'false',toggleLayers:()=>this.setState(x=>({layersOpen:!x.layersOpen})),
+      titleMeta:ready?`${NODES.length} junctions · ${n} roads · ${s.active.size} of ${SENSORS.length} sensors online`:'',
+      chips,sensorTags,candTags,boundaryTags,districtLabels,
+      detCount:String(s.mode==='model'?'—':det),roadCount:String(n),detColor:s.mode==='model'?INK3:cnt.unresolved?INK:GREEN,cells,ledgerRows,sysFacts,ledgerTag,
+      hasSel:!!sel,noSel:!sel,panelAria:sel?'Road '+sel.id:'Mode summary',selId:sel?sel.id:'',selName:sel?sel.name:'',selColor,selColorSoft:selColor+'55',selStatusUpper:STATUS[sst][0].toUpperCase(),
+      selFromTo:sel?`${sel.from} ${nById[sel.from].name}  →  ${sel.to} ${nById[sel.to].name} · one-way · ${sel.lanes} lanes`:'',
+      selValue:sel?(DET.includes(sst)?fmt(sv):'?'):'',selUnit:sel?(DET.includes(sst)?'vehicles per hour':sst==='unresolved'?'value unknown':'not solved'):'',
+      selExplain,hasRelation:!!relationText,relationText,hasProof:proofChips.length>0,proofChips,hasResolve:!!resolveText&&s.mode!=='discover',resolveText,goDiscover:()=>this.setMode('discover'),
+      hasRange:!!range,rangeLeft:range?(range[0]/rm*100).toFixed(2)+'%':'0',rangeWidth:range?(Math.max(1,(Math.min(range[1],rm)-range[0])/rm*100)).toFixed(2)+'%':'0',rangeText:range?`any value ${fmt(range[0])}–${fmt(range[1])} fits`:'',rangeMax:fmt(rm),
+      rangeTicks:[0.25,0.5,0.75].map(t=>({left:(t*100)+'%'})),
+      flagShow:sel?'block':'none',flagRows,compShow:sel?'flex':'none',
+      junctionGroups,eqRows,eqOpen:s.eqOpen,eqOpenStr:s.eqOpen?'true':'false',eqIcon:s.eqOpen?'−':'+',toggleEq:()=>this.setState(x=>({eqOpen:!x.eqOpen})),clearSel:()=>this.setState({sel:null}),
+      briefKicker,briefTitle,briefText,briefRows,isBlackout:s.mode==='blackout',sensorRows,
+      camButtons,hint,hintLeft:compact?'296px':'340px',hintShow:s.vw>=1100?'block':'none',titleSize:compact?'34px':'46px',ledgerW:compact?'264px':'300px',numSize:compact?'40px':'52px',rowH:compact?'30px':'34px',noteShow:compact?'none':'inline',panelW:compact?'316px':'352px',
+      loadOp:s.loaded?0:1,loadPE:s.loaded?'none':'auto',loadedStr:s.loaded?'true':'false',loadText:s.loadText
+    };
+  }
+}
+</script>
+</body>
+</html>

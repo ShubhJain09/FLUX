@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>FLUX — See the unseen flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&amp;family=Funnel+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0B0B0D;color:#F4F0EB}
+body{font-family:'Funnel Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:#F4F0EB;text-decoration:none}
+a:hover{color:#FFFFFF}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #FF7A64;outline-offset:3px}
+::selection{background:#FF7A64;color:#0B0B0D}
+input[type=range]{accent-color:#F4F0EB}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@keyframes fxflow{to{stroke-dashoffset:-36}}
+@keyframes fxpulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+@keyframes fxscroll{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</helmet>
+
+<div style="background:#0B0B0D;color:#F4F0EB;min-height:100vh;overflow-x:clip">
+
+<a href="#blind-spots" style="position:absolute;left:12px;top:-60px;z-index:100;background:#F4F0EB;color:#0B0B0D;padding:10px 14px;font-size:14px" style-focus="top:12px">Skip to content</a>
+
+<!-- SiteNav -->
+<header data-component="SiteNav" style="position:fixed;top:0;left:0;right:0;z-index:50;height:{{navH}}px;background:{{navBg}};border-bottom:1px solid {{navLine}};transition:background .35s ease,border-color .35s ease,height .35s ease">
+  <div style="max-width:1440px;height:100%;margin:0 auto;padding:0 clamp(20px,4vw,64px);display:flex;align-items:center;gap:40px">
+    <a href="#top" aria-label="FLUX home" style="display:flex;align-items:center;flex:none">
+      <img src="assets/flux-lockup-light.png" alt="FLUX" style="height:28px;width:auto;display:block">
+    </a>
+    <sc-if value="{{isWide}}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Primary" style="display:flex;align-items:center;gap:36px;margin-left:auto">
+        <sc-for list="{{navItems}}" as="item" hint-placeholder-count="4">
+          <a href="{{item.href}}" aria-current="{{item.current}}" style="font-size:15px;font-weight:500;letter-spacing:-0.005em;color:{{item.color}};display:flex;align-items:center;gap:8px;padding:8px 0;transition:color .2s" style-hover="color:#F4F0EB">
+            <span aria-hidden="true" style="width:5px;height:5px;background:#FF7A64;opacity:{{item.dot}};transition:opacity .3s"></span>{{item.label}}</a>
+        </sc-for>
+      </nav>
+      <a href="#studio" style="flex:none;display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;background:#F4F0EB;color:#0B0B0D;border-radius:3px;font-size:14px;font-weight:600;letter-spacing:-0.005em;transition:background .2s" style-hover="background:#FFFFFF;color:#0B0B0D">Open Studio <span aria-hidden="true">↗</span></a>
+    </sc-if>
+    <sc-if value="{{isNarrow}}" hint-placeholder-val="{{ false }}">
+      <button type="button" aria-expanded="{{menuOpenStr}}" aria-controls="mobile-menu" onClick="{{toggleMenu}}" style="margin-left:auto;height:40px;padding:0 14px;background:transparent;border:1px solid rgba(244,240,235,0.28);border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer">{{menuLabel}}</button>
+    </sc-if>
+  </div>
+</header>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+  <div id="mobile-menu" style="position:fixed;top:64px;left:0;right:0;z-index:49;background:#0B0B0D;border-bottom:1px solid rgba(244,240,235,0.12);padding:16px clamp(20px,4vw,64px) 28px;display:flex;flex-direction:column;gap:4px">
+    <sc-for list="{{navItems}}" as="item" hint-placeholder-count="4">
+      <a href="{{item.href}}" onClick="{{closeMenu}}" style="font-family:'Funnel Display',sans-serif;font-size:34px;font-weight:600;letter-spacing:-0.03em;padding:8px 0;border-bottom:1px solid rgba(244,240,235,0.08)">{{item.label}}</a>
+    </sc-for>
+    <a href="#studio" onClick="{{closeMenu}}" style="margin-top:20px;display:flex;align-items:center;justify-content:center;gap:10px;height:52px;background:#F4F0EB;color:#0B0B0D;border-radius:3px;font-size:16px;font-weight:600">Open Studio <span aria-hidden="true">↗</span></a>
+  </div>
+</sc-if>
+
+<main>
+<!-- ============ HERO ============ -->
+<section id="top" data-screen-label="01 Hero" data-component="Hero" aria-label="Introduction" style="position:relative;height:100svh;min-height:680px;max-height:1200px;overflow:hidden;background:#0B0B0D;isolation:isolate">
+
+  <!-- Layer 1 · HeroMedia (video / poster) -->
+  <div data-layer="HeroMedia" aria-hidden="true" style="position:absolute;inset:0;z-index:0">
+    <sc-for list="{{scenes}}" as="item" hint-placeholder-count="1">
+      <div style="position:absolute;inset:0;opacity:{{item.opacity}};transition:opacity 1.2s ease;background:radial-gradient(ellipse 60% 55% at 64% 42%, {{item.tint}} 0%, rgba(11,11,13,0) 70%),repeating-linear-gradient(135deg, rgba(244,240,235,0.035) 0 1px, rgba(0,0,0,0) 1px 13px),#0E0E11">
+        <div style="position:absolute;left:58%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-family:'IBM Plex Mono',monospace;color:rgba(244,240,235,0.5)">
+          <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase">Video layer · {{item.n}} {{item.city}}</span>
+          <span style="font-size:12px;color:rgba(244,240,235,0.38)">{{item.shot}}</span>
+          <span style="font-size:11px;color:rgba(244,240,235,0.3)">{{item.coord}}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- Layer 2 · HeroScrim (contrast only) -->
+  <div data-layer="HeroScrim" aria-hidden="true" style="position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg, rgba(11,11,13,0.88) 0%, rgba(11,11,13,0.55) 38%, rgba(11,11,13,0) 68%),linear-gradient(0deg, rgba(11,11,13,0.95) 0%, rgba(11,11,13,0) 34%),linear-gradient(180deg, rgba(11,11,13,0.7) 0%, rgba(11,11,13,0) 18%)"></div>
+
+  <!-- Layer 3 · MascotStage (R3F canvas later) -->
+  <div data-layer="MascotStage" style="position:absolute;z-index:2;right:{{mascotRight}};bottom:{{mascotBottom}};width:{{mascotW}};aspect-ratio:4/5;pointer-events:none">
+    <div style="position:absolute;inset:0;border:1px dashed rgba(244,240,235,0.14)"></div>
+    <span style="position:absolute;left:-1px;top:-1px;width:18px;height:18px;border-left:1px solid #F4F0EB;border-top:1px solid #F4F0EB"></span>
+    <span style="position:absolute;right:-1px;top:-1px;width:18px;height:18px;border-right:1px solid #F4F0EB;border-top:1px solid #F4F0EB"></span>
+    <span style="position:absolute;left:-1px;bottom:-1px;width:18px;height:18px;border-left:1px solid #F4F0EB;border-bottom:1px solid #F4F0EB"></span>
+    <span style="position:absolute;right:-1px;bottom:-1px;width:18px;height:18px;border-right:1px solid #F4F0EB;border-bottom:1px solid #F4F0EB"></span>
+    <div style="position:absolute;left:14px;top:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(244,240,235,0.55)">Mascot · 3D</div>
+    <div style="position:absolute;left:50%;bottom:16%;width:56%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0">
+      <img src="assets/flux-cat-light.png" alt="" style="width:100%;height:auto;display:block;opacity:0.92">
+      <div style="width:110%;height:18px;margin-top:-4px;background:radial-gradient(ellipse at center, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0) 70%)"></div>
+    </div>
+    <div style="position:absolute;left:14px;right:14px;bottom:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.5;color:rgba(244,240,235,0.45)">¾ rear view, watching the scene · blink · ear flick · head turn · tail sway</div>
+  </div>
+
+  <!-- Layer 4 · HeroContent -->
+  <div data-layer="HeroContent" style="position:absolute;inset:0;z-index:3;pointer-events:none">
+    <div style="max-width:1440px;height:100%;margin:0 auto;padding:0 clamp(20px,4vw,64px) clamp(132px,17vh,180px);display:flex;flex-direction:column;justify-content:flex-end">
+      <div style="pointer-events:auto;max-width:880px">
+        <div style="display:flex;align-items:center;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#B8B2AA">
+          <span>An entirely new perspective on movement</span>
+          <span aria-hidden="true" style="width:48px;height:1px;background:rgba(244,240,235,0.35)"></span>
+        </div>
+        <h1 style="margin:26px 0 0;font-family:'Funnel Display',system-ui,sans-serif;font-weight:600;font-size:clamp(60px,9.4vw,156px);line-height:0.9;letter-spacing:-0.048em;color:#F4F0EB">See the<br><span style="background:repeating-linear-gradient(180deg,#F4F0EB 0 3px,rgba(244,240,235,0.3) 3px 6px);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent">unseen</span> flow.</h1>
+        <p style="margin:30px 0 0;max-width:30ch;font-size:clamp(18px,1.55vw,22px);line-height:1.45;color:#C9C3BA;text-wrap:pretty">Understand how cities move, even when parts of the picture are missing.</p>
+        <div style="margin-top:38px;display:flex;flex-wrap:wrap;gap:12px">
+          <a href="#studio" style="display:flex;align-items:center;gap:12px;height:52px;padding:0 24px;background:#F4F0EB;color:#0B0B0D;border-radius:3px;font-size:16px;font-weight:600;letter-spacing:-0.01em;transition:background .2s" style-hover="background:#FFFFFF;color:#0B0B0D">Open Studio <span aria-hidden="true">→</span></a>
+          <button type="button" onClick="{{watchDemo}}" style="display:flex;align-items:center;gap:12px;height:52px;padding:0 22px;background:rgba(11,11,13,0.2);border:1px solid rgba(244,240,235,0.34);border-radius:3px;font-size:16px;font-weight:500;letter-spacing:-0.01em;color:#F4F0EB;cursor:pointer;transition:border-color .2s,background .2s" style-hover="border-color:#F4F0EB;background:rgba(244,240,235,0.06)">
+            <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><polygon points="0,0 10,6 0,12" style="fill:#F4F0EB"></polygon></svg>Watch Demo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 5 · HeroControls -->
+  <div data-layer="HeroControls" style="position:absolute;left:0;right:0;bottom:0;z-index:4">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px) 28px;display:flex;align-items:flex-end;gap:clamp(16px,3vw,40px)">
+      <button type="button" onClick="{{togglePlay}}" aria-label="{{playLabel}}" style="flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(244,240,235,0.34);background:rgba(11,11,13,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s" style-hover="border-color:#F4F0EB">
+        <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+          <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><rect x="0" y="0" width="3" height="12" style="fill:#F4F0EB"></rect><rect x="7" y="0" width="3" height="12" style="fill:#F4F0EB"></rect></svg>
+        </sc-if>
+        <sc-if value="{{paused}}" hint-placeholder-val="{{ false }}">
+          <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><polygon points="1,0 10,6 1,12" style="fill:#F4F0EB"></polygon></svg>
+        </sc-if>
+      </button>
+      <div role="group" aria-label="Hero scenes" style="flex:1 1 auto;max-width:560px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,20px)">
+        <sc-for list="{{scenes}}" as="item" hint-placeholder-count="4">
+          <button type="button" onClick="{{item.select}}" aria-pressed="{{item.pressed}}" aria-label="Scene {{item.n}}, {{item.city}}" style="min-width:0;background:transparent;border:0;padding:10px 0 0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;color:{{item.color}};transition:color .3s" style-hover="color:#F4F0EB">
+            <span style="display:flex;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:500"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:0.8">{{item.n}}</span>{{item.city}}</span>
+            <span aria-hidden="true" style="position:relative;display:block;height:1px;width:100%;background:rgba(244,240,235,0.2);overflow:hidden">
+              <span ref="{{item.ref}}" style="position:absolute;inset:0;background:#F4F0EB;transform-origin:left;transform:scaleX(0)"></span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{isWide}}" hint-placeholder-val="{{ true }}">
+        <a href="#blind-spots" style="margin-left:auto;flex:none;display:flex;align-items:center;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#B8B2AA;padding:6px 0" style-hover="color:#F4F0EB">Scroll
+          <span aria-hidden="true" style="position:relative;width:1px;height:40px;background:rgba(244,240,235,0.18);overflow:hidden"><span style="position:absolute;inset:0;background:#F4F0EB;animation:fxscroll 2.4s cubic-bezier(.6,0,.2,1) infinite"></span></span>
+        </a>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{annotate}}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="true" style="position:absolute;z-index:6;top:96px;right:clamp(20px,4vw,64px);display:flex;flex-direction:column;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.4;color:#B8B2AA;background:rgba(11,11,13,0.72);border:1px dashed rgba(244,240,235,0.22);padding:8px 10px;pointer-events:none">
+      <span style="color:#8C877F;letter-spacing:0.1em">LAYER STACK</span>
+      <span>5 &lt;HeroControls /&gt;</span><span>4 &lt;HeroContent /&gt;</span><span>3 &lt;MascotStage /&gt; R3F</span><span>2 &lt;HeroScrim /&gt;</span><span>1 &lt;HeroMedia /&gt; video</span>
+    </div>
+  </sc-if>
+</section>
+
+<!-- ============ 01 BLIND SPOTS ============ -->
+<section id="blind-spots" data-screen-label="02 Blind spots" data-component="BlindSpots" style="position:relative;background:#0B0B0D;padding:clamp(96px,13vw,184px) 0 clamp(88px,11vw,160px)">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <div style="display:flex;align-items:center;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#8C877F"><span style="color:#F4F0EB">01</span><span aria-hidden="true" style="width:40px;height:1px;background:rgba(244,240,235,0.25)"></span><span>The problem</span></div>
+    <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:clamp(48px,6vw,96px);align-items:flex-start">
+      <div style="flex:1 1 400px;min-width:0;max-width:560px">
+        <h2 style="margin:0;font-family:'Funnel Display',system-ui,sans-serif;font-weight:600;font-size:clamp(46px,6.2vw,100px);line-height:0.94;letter-spacing:-0.044em;text-wrap:balance">Every city has blind spots.</h2>
+        <p style="margin:32px 0 0;font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#B8B2AA;text-wrap:pretty">A city sees its traffic through a handful of fixed counters. Between them, roads carry vehicles nobody records. Planners fill those gaps with assumptions, and rarely know which numbers were measured, which were derived and which were guessed.</p>
+        <div role="tablist" aria-label="Network view" style="margin-top:44px;display:flex;flex-direction:column;border-top:1px solid rgba(244,240,235,0.12)">
+          <sc-for list="{{bsTabs}}" as="item" hint-placeholder-count="3">
+            <button type="button" role="tab" aria-selected="{{item.selected}}" onClick="{{item.select}}" onMouseEnter="{{item.select}}" style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;padding:20px 0;background:transparent;border:0;border-bottom:1px solid rgba(244,240,235,0.12);text-align:left;cursor:pointer;opacity:{{item.op}};transition:opacity .3s">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8C877F;padding-top:5px">{{item.n}}</span>
+              <span style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-family:'Funnel Display',sans-serif;font-size:24px;font-weight:600;letter-spacing:-0.02em;color:#F4F0EB">{{item.title}}</span>
+                <span style="font-size:16px;line-height:1.5;color:#B8B2AA">{{item.body}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex:1.5 1 520px;min-width:0;position:relative">
+        <sc-if value="{{annotate}}" hint-placeholder-val="{{ true }}">
+          <div aria-hidden="true" style="position:absolute;right:0;top:-150px;width:140px;height:130px;border:1px dashed rgba(244,240,235,0.22);display:flex;align-items:flex-end;padding:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.4;color:#8C877F;pointer-events:none">Mascot perch · lands here from hero</div>
+        </sc-if>
+        <div style="position:relative;border:1px solid rgba(244,240,235,0.12);background:#0E0E11">
+          <div style="display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(244,240,235,0.08);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F"><span>Illustrative network</span><span>{{bsCaption}}</span></div>
+          <svg viewBox="0 0 720 420" style="display:block;width:100%;height:auto" role="img" aria-label="{{bsAria}}">
+            <sc-for list="{{bsEdges}}" as="item" hint-placeholder-count="0">
+              <line x1="{{item.x1}}" y1="{{item.y1}}" x2="{{item.x2}}" y2="{{item.y2}}" style="stroke:{{item.stroke}};stroke-width:{{item.w}};stroke-dasharray:{{item.dash}};opacity:{{item.op}};stroke-linecap:round;transition:stroke .5s,opacity .5s"></line>
+            </sc-for>
+            <sc-for list="{{bsNodes}}" as="item" hint-placeholder-count="0">
+              <circle cx="{{item.x}}" cy="{{item.y}}" r="{{item.r}}" style="fill:#0E0E11;stroke:#F4F0EB;stroke-width:1.5;opacity:{{item.op}};transition:opacity .5s"></circle>
+            </sc-for>
+            <sc-for list="{{bsSensors}}" as="item" hint-placeholder-count="0">
+              <rect x="{{item.x}}" y="{{item.y}}" width="12" height="12" style="fill:#86FF9A"></rect>
+            </sc-for>
+          </svg>
+          <div style="display:flex;flex-wrap:wrap;gap:20px;padding:14px 18px;border-top:1px solid rgba(244,240,235,0.08);font-size:13px;color:#B8B2AA">
+            <span style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;background:#86FF9A"></span>Measured</span>
+            <span style="display:flex;align-items:center;gap:8px;opacity:{{bsLegendI}}"><span style="width:18px;height:2px;background:#86FF9A;opacity:0.6"></span>Derivable</span>
+            <span style="display:flex;align-items:center;gap:8px;opacity:{{bsLegendU}}"><span style="width:18px;height:0;border-top:2px dashed #FFC857"></span>Cannot be determined</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 MOVEMENT, UNDERSTOOD ============ -->
+<section id="technology" data-screen-label="03 Movement understood" data-component="HowItWorks" style="position:relative;background:#111114;padding:clamp(96px,12vw,168px) 0;border-top:1px solid rgba(244,240,235,0.06)">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <div style="display:flex;align-items:center;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#8C877F"><span style="color:#F4F0EB">02</span><span aria-hidden="true" style="width:40px;height:1px;background:rgba(244,240,235,0.25)"></span><span>Technology</span></div>
+    <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:24px 64px;align-items:flex-end;justify-content:space-between">
+      <h2 style="margin:0;flex:1 1 520px;font-family:'Funnel Display',system-ui,sans-serif;font-weight:600;font-size:clamp(46px,6.2vw,100px);line-height:0.94;letter-spacing:-0.044em">Movement, understood.</h2>
+      <p style="margin:0;flex:0 1 440px;font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#B8B2AA;text-wrap:pretty">FLUX turns a road network into a system of equations, solves exactly what the measurements allow, and shows its working for every number it reports.</p>
+    </div>
+
+    <div style="margin-top:clamp(48px,6vw,88px);display:flex;flex-wrap:wrap;gap:clamp(32px,4vw,64px);align-items:stretch">
+      <div role="tablist" aria-label="How FLUX works" style="flex:1 1 320px;min-width:0;max-width:440px;display:flex;flex-direction:column">
+        <sc-for list="{{steps}}" as="item" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{item.selected}}" onClick="{{item.select}}" style="position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 0 22px 24px;background:transparent;border:0;border-left:1px solid rgba(244,240,235,0.12);text-align:left;cursor:pointer">
+            <span aria-hidden="true" style="position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#F4F0EB;transform:scaleY({{item.bar}});transform-origin:top;transition:transform .5s cubic-bezier(.2,.7,.2,1)"></span>
+            <span style="display:flex;align-items:baseline;gap:14px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8C877F">{{item.n}}</span><span style="font-family:'Funnel Display',sans-serif;font-size:clamp(26px,2.4vw,34px);font-weight:600;letter-spacing:-0.03em;color:{{item.color}};transition:color .3s">{{item.title}}</span></span>
+            <span style="font-size:16px;line-height:1.55;color:#B8B2AA;max-width:36ch;display:{{item.show}}">{{item.body}}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <div data-component="ModelStage" style="flex:2 1 560px;min-width:0;position:relative;border:1px solid rgba(244,240,235,0.12);background:#0B0B0D;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(244,240,235,0.08);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F"><span>Synthetic network · 3 corridors</span><span style="color:#B8B2AA">{{stageTag}}</span></div>
+        <div style="position:relative;flex:1;padding:12px clamp(8px,2vw,28px)">
+          <svg viewBox="0 0 800 420" style="display:block;width:100%;height:auto" role="img" aria-label="Three-corridor network diagram, step {{stepTitle}}">
+            <path d="M10 210 L90 210" style="stroke:#F4F0EB;stroke-width:2;opacity:0.5;fill:none"></path>
+            <path d="M710 210 L790 210" style="stroke:#F4F0EB;stroke-width:2;opacity:0.5;fill:none"></path>
+            <text x="10" y="192" style="fill:#8C877F;font-family:'IBM Plex Mono',monospace;font-size:12px">900 in</text>
+            <text x="790" y="192" style="fill:#8C877F;font-family:'IBM Plex Mono',monospace;font-size:12px;text-anchor:end">900 out</text>
+            <sc-for list="{{stageRoads}}" as="item" hint-placeholder-count="0">
+              <path d="{{item.d}}" style="fill:none;stroke:{{item.stroke}};stroke-width:{{item.w}};stroke-dasharray:{{item.dash}};opacity:{{item.op}};transition:stroke .45s,opacity .45s,stroke-width .45s"></path>
+              <path d="{{item.d}}" style="fill:none;stroke:#0B0B0D;stroke-width:1.4;stroke-dasharray:2 16;opacity:{{item.flowOp}};animation:fxflow 1.6s linear infinite"></path>
+              <text x="{{item.lx}}" y="{{item.ly}}" style="fill:{{item.lc}};font-family:'IBM Plex Mono',monospace;font-size:13px;text-anchor:middle;transition:fill .4s">{{item.label}}</text>
+            </sc-for>
+            <sc-for list="{{nodes}}" as="item" hint-placeholder-count="0">
+              <circle cx="{{item.x}}" cy="{{item.y}}" r="7" style="fill:#0B0B0D;stroke:#F4F0EB;stroke-width:1.5"></circle>
+              <text x="{{item.tx}}" y="{{item.ty}}" style="fill:#B8B2AA;font-family:'IBM Plex Mono',monospace;font-size:12px;text-anchor:middle">{{item.id}}</text>
+            </sc-for>
+            <sc-for list="{{stageSensors}}" as="item" hint-placeholder-count="0">
+              <circle cx="{{item.cx}}" cy="{{item.cy}}" r="10" style="fill:none;stroke:#F4F0EB;stroke-width:1;opacity:{{item.pulse}};transform-box:fill-box;transform-origin:center;animation:fxpulse 1.8s ease-out infinite"></circle>
+              <rect x="{{item.x}}" y="{{item.y}}" width="14" height="14" style="fill:{{item.fill}};stroke:{{item.stroke}};stroke-width:1.5;stroke-dasharray:{{item.dash}}"></rect>
+            </sc-for>
+          </svg>
+          <div aria-live="polite" style="margin:8px 0 6px;padding:16px 18px;border:1px solid rgba(244,240,235,0.1);background:#111114;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.85;color:#B8B2AA;max-width:520px">
+            <sc-for list="{{stageLines}}" as="line" hint-placeholder-count="3">
+              <div style="color:{{line.c}};white-space:pre-wrap">{{line.t}}</div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 BLIND CITY EXPERIMENT ============ -->
+<section id="discover" data-screen-label="04 Blind City experiment" data-component="BlindCityExperiment" style="position:relative;background:#0B0B0D;padding:clamp(96px,12vw,168px) 0">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <div style="display:flex;align-items:center;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#8C877F"><span style="color:#F4F0EB">03</span><span aria-hidden="true" style="width:40px;height:1px;background:rgba(244,240,235,0.25)"></span><span>Discover · The Blind City Experiment</span></div>
+    <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:24px 64px;align-items:flex-end;justify-content:space-between">
+      <h2 style="margin:0;flex:1 1 600px;max-width:980px;font-family:'Funnel Display',system-ui,sans-serif;font-weight:600;font-size:clamp(46px,6.2vw,100px);line-height:0.94;letter-spacing:-0.044em;text-wrap:balance">What happens when a city goes blind?</h2>
+      <p style="margin:0;flex:0 1 420px;font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#B8B2AA;text-wrap:pretty">Three corridors carry 900 vehicles per hour from west to east. Two sensors are enough to determine all six roads. Switch one off and watch what the city loses.</p>
+    </div>
+
+    <div style="margin-top:clamp(48px,6vw,80px);border:1px solid rgba(244,240,235,0.14);background:#0E0E11">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:14px 20px;border-bottom:1px solid rgba(244,240,235,0.1);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">
+        <span>Blind City · three-corridor fixture</span>
+        <span style="display:flex;align-items:center;gap:8px;color:#B8B2AA"><span aria-hidden="true" style="width:6px;height:6px;background:#FF7A64"></span>Synthetic demonstration network · not live data</span>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap">
+        <div style="flex:1.7 1 560px;min-width:0;display:flex;flex-direction:column">
+          <ol aria-label="Experiment steps" style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid rgba(244,240,235,0.1)">
+            <sc-for list="{{expSteps}}" as="item" hint-placeholder-count="3">
+              <li aria-current="{{item.current}}" style="position:relative;padding:16px 20px 18px;border-right:1px solid rgba(244,240,235,0.08);display:flex;flex-direction:column;gap:6px;opacity:{{item.op}};transition:opacity .4s">
+                <span aria-hidden="true" style="position:absolute;left:0;right:0;top:-1px;height:2px;background:{{item.bar}};transition:background .4s"></span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;color:#8C877F">{{item.n}} {{item.state}}</span>
+                <span style="font-size:15px;font-weight:600;color:#F4F0EB">{{item.title}}</span>
+                <span style="font-size:13px;line-height:1.45;color:#B8B2AA">{{item.body}}</span>
+              </li>
+            </sc-for>
+          </ol>
+
+          <div style="position:relative;padding:20px clamp(8px,2vw,28px) 8px">
+            <div style="position:relative;width:100%;aspect-ratio:800/420">
+              <svg viewBox="0 0 800 420" style="position:absolute;inset:0;width:100%;height:100%" role="img" aria-label="{{expAria}}">
+                <path d="M10 210 L90 210" style="stroke:#86FF9A;stroke-width:3;fill:none"></path>
+                <path d="M710 210 L790 210" style="stroke:#86FF9A;stroke-width:3;fill:none"></path>
+                <text x="10" y="192" style="fill:#B8B2AA;font-family:'IBM Plex Mono',monospace;font-size:12px">900 in · known</text>
+                <text x="790" y="192" style="fill:#B8B2AA;font-family:'IBM Plex Mono',monospace;font-size:12px;text-anchor:end">900 out</text>
+                <sc-for list="{{expRoads}}" as="item" hint-placeholder-count="0">
+                  <path d="{{item.d}}" style="fill:none;stroke:{{item.stroke}};stroke-width:{{item.w}};stroke-dasharray:{{item.dash}};opacity:{{item.op}};transition:stroke .45s,opacity .45s"></path>
+                  <path d="{{item.d}}" style="fill:none;stroke:#0E0E11;stroke-width:1.4;stroke-dasharray:2 16;opacity:{{item.flowOp}};animation:fxflow 1.6s linear infinite"></path>
+                  <text x="{{item.lx}}" y="{{item.ly}}" style="fill:{{item.lc}};font-family:'IBM Plex Mono',monospace;font-size:14px;text-anchor:middle;transition:fill .4s">{{item.label}}</text>
+                </sc-for>
+                <sc-for list="{{nodes}}" as="item" hint-placeholder-count="0">
+                  <circle cx="{{item.x}}" cy="{{item.y}}" r="7" style="fill:#0E0E11;stroke:#F4F0EB;stroke-width:1.5"></circle>
+                  <text x="{{item.tx}}" y="{{item.ty}}" style="fill:#B8B2AA;font-family:'IBM Plex Mono',monospace;font-size:12px;text-anchor:middle">{{item.id}}</text>
+                </sc-for>
+              </svg>
+              <sc-for list="{{expSensors}}" as="item" hint-placeholder-count="0">
+                <button type="button" onClick="{{item.onClick}}" aria-label="{{item.aria}}" aria-pressed="{{item.pressed}}" title="{{item.aria}}" style="position:absolute;left:{{item.left}};top:{{item.top}};width:44px;height:44px;margin:-22px 0 0 -22px;background:transparent;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center">
+                  <span aria-hidden="true" style="width:16px;height:16px;background:{{item.fill}};border:1.5px {{item.borderStyle}} {{item.border}};transition:background .3s,border-color .3s;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#FF7A64;font-family:'IBM Plex Mono',monospace">{{item.glyph}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="margin-top:auto;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;padding:18px 20px 22px;border-top:1px solid rgba(244,240,235,0.1)">
+            <div role="group" aria-label="Sensors" style="display:flex;flex-direction:column;gap:8px">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Sensors</span>
+              <div style="display:flex;gap:8px">
+                <sc-for list="{{sensorButtons}}" as="item" hint-placeholder-count="2">
+                  <button type="button" onClick="{{item.onClick}}" aria-pressed="{{item.pressed}}" style="height:40px;padding:0 14px;display:flex;align-items:center;gap:10px;background:transparent;border:1px solid {{item.border}};border-radius:3px;cursor:pointer;font-size:14px;color:#F4F0EB;transition:border-color .2s" style-hover="border-color:#F4F0EB">
+                    <span aria-hidden="true" style="width:8px;height:8px;background:{{item.dot}}"></span>{{item.label}} <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:{{item.stateColor}}">{{item.state}}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div role="group" aria-label="Synthetic reading on road s1" style="display:flex;flex-direction:column;gap:8px">
+              <label for="synthetic-s1" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Synthetic reading · s1</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div style="display:flex;align-items:center;height:40px;border:1px dashed rgba(244,240,235,0.4);border-radius:3px;padding:0 10px 0 12px;gap:6px">
+                  <input id="synthetic-s1" ref="{{inputRef}}" type="number" inputmode="numeric" min="0" max="900" step="1" value="{{southDraft}}" onChange="{{onDraft}}" onKeyDown="{{onDraftKey}}" aria-describedby="synthetic-help" style="width:56px;background:transparent;border:0;outline:none;color:#F4F0EB;font-family:'IBM Plex Mono',monospace;font-size:15px;-moz-appearance:textfield">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8C877F">veh/h</span>
+                </div>
+                <button type="button" onClick="{{applySouth}}" style="height:40px;padding:0 14px;background:#F4F0EB;color:#0B0B0D;border:0;border-radius:3px;font-size:14px;font-weight:600;cursor:pointer" style-hover="background:#FFFFFF">{{applyLabel}}</button>
+                <sc-if value="{{hasSouth}}" hint-placeholder-val="{{ false }}">
+                  <button type="button" onClick="{{clearSouth}}" style="height:40px;padding:0 12px;background:transparent;border:1px solid rgba(244,240,235,0.24);border-radius:3px;font-size:14px;cursor:pointer;color:#F4F0EB" style-hover="border-color:#F4F0EB">Remove</button>
+                </sc-if>
+              </div>
+              <span id="synthetic-help" style="font-size:12px;color:{{draftMsgColor}};min-height:16px">{{draftMsg}}</span>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:8px;align-self:flex-end;padding-bottom:24px">
+              <button type="button" onClick="{{runGuided}}" style="height:40px;padding:0 14px;display:flex;align-items:center;gap:10px;background:transparent;border:1px solid rgba(244,240,235,0.24);border-radius:3px;font-size:14px;cursor:pointer;color:#F4F0EB" style-hover="border-color:#F4F0EB"><svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true"><polygon points="0,0 8,5 0,10" style="fill:#F4F0EB"></polygon></svg>{{guidedLabel}}</button>
+              <button type="button" onClick="{{resetExp}}" style="height:40px;padding:0 14px;background:transparent;border:1px solid rgba(244,240,235,0.24);border-radius:3px;font-size:14px;cursor:pointer;color:#F4F0EB" style-hover="border-color:#F4F0EB">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <aside aria-label="Solver readout" style="flex:1 1 340px;min-width:0;border-left:1px solid rgba(244,240,235,0.1);display:flex;flex-direction:column">
+          <div style="padding:24px 24px 20px;border-bottom:1px solid rgba(244,240,235,0.1)">
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Roads determined</div>
+            <div aria-live="polite" style="margin-top:6px;display:flex;align-items:baseline;gap:6px;font-family:'Funnel Display',sans-serif;font-weight:600;letter-spacing:-0.04em;line-height:1">
+              <span style="font-size:96px;color:{{detColor}};transition:color .4s;font-variant-numeric:tabular-nums">{{detCount}}</span><span style="font-size:40px;color:#8C877F">/ 6</span>
+            </div>
+            <div aria-hidden="true" style="margin-top:16px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px">
+              <sc-for list="{{detBars}}" as="item" hint-placeholder-count="6">
+                <span style="height:6px;background:{{item.c}};transition:background .4s"></span>
+              </sc-for>
+            </div>
+            <div style="margin-top:18px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:{{statusColor}}">
+              <span aria-hidden="true" style="font-family:'IBM Plex Mono',monospace;width:12px;color:#F4F0EB">{{spinner}}</span>
+              <span role="status">{{statusText}}</span>
+            </div>
+            <p style="margin:10px 0 0;font-size:14px;line-height:1.55;color:#B8B2AA;text-wrap:pretty">{{explain}}</p>
+          </div>
+          <div style="padding:18px 24px;border-bottom:1px solid rgba(244,240,235,0.1);font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.9">
+            <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F;margin-bottom:6px">System · rank {{rank}} of 6</div>
+            <sc-for list="{{sysLines}}" as="line" hint-placeholder-count="6">
+              <div style="display:flex;justify-content:space-between;gap:12px;color:{{line.c}}"><span style="text-decoration:{{line.deco}};white-space:pre">{{line.t}}</span><span style="color:#8C877F;font-size:11px">{{line.tag}}</span></div>
+            </sc-for>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:14px">
+            <caption style="text-align:left;padding:16px 24px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Road values · veh/h</caption>
+            <tbody>
+              <sc-for list="{{roadRows}}" as="r" hint-placeholder-count="6">
+                <tr style="border-top:1px solid rgba(244,240,235,0.07)">
+                  <th scope="row" style="text-align:left;padding:8px 0 8px 24px;font-family:'IBM Plex Mono',monospace;font-weight:500;color:#F4F0EB;width:56px">{{r.id}}</th>
+                  <td style="padding:8px 8px;color:#8C877F">{{r.corridor}}</td>
+                  <td style="padding:8px 8px;text-align:right;font-family:'IBM Plex Mono',monospace;color:{{r.c}};font-variant-numeric:tabular-nums">{{r.value}}</td>
+                  <td style="padding:8px 24px 8px 8px;text-align:right;font-size:12px;color:{{r.c}}">{{r.status}}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 X-RAY ============ -->
+<section id="xray" data-screen-label="05 Look beneath the surface" data-component="XRayExplorer" style="position:relative;background:#111114;padding:clamp(96px,12vw,168px) 0;border-top:1px solid rgba(244,240,235,0.06);overflow:hidden">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <div style="display:flex;align-items:center;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#8C877F"><span style="color:#F4F0EB">04</span><span aria-hidden="true" style="width:40px;height:1px;background:rgba(244,240,235,0.25)"></span><span>X-Ray</span></div>
+    <div style="margin-top:32px;display:flex;flex-wrap:wrap;gap:clamp(40px,5vw,80px);align-items:center">
+      <div style="flex:1 1 360px;min-width:0;max-width:480px">
+        <h2 style="margin:0;font-family:'Funnel Display',system-ui,sans-serif;font-weight:600;font-size:clamp(46px,6.2vw,100px);line-height:0.94;letter-spacing:-0.044em;text-wrap:balance">Look beneath the surface.</h2>
+        <p style="margin:28px 0 0;font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#B8B2AA;text-wrap:pretty">A city, its road network, its sensors and its equations are one system seen at different depths. X-Ray pulls them apart so you can trace a number back to the street it describes.</p>
+        <div role="radiogroup" aria-label="X-Ray layer" style="margin-top:40px;display:flex;flex-direction:column;border-top:1px solid rgba(244,240,235,0.12)">
+          <sc-for list="{{xLayers}}" as="item" hint-placeholder-count="5">
+            <button type="button" role="radio" aria-checked="{{item.selected}}" onClick="{{item.select}}" onFocus="{{item.select}}" style="display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 0;background:transparent;border:0;border-bottom:1px solid rgba(244,240,235,0.12);text-align:left;cursor:pointer">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8C877F;padding-top:3px">{{item.n}}</span>
+              <span style="display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:18px;font-weight:600;color:{{item.color}};transition:color .3s">{{item.name}}</span>
+                <span style="font-size:14px;line-height:1.5;color:#B8B2AA;display:{{item.show}}">{{item.body}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+        <label style="margin-top:28px;display:flex;flex-direction:column;gap:10px">
+          <span style="display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F"><span>Layer separation</span><span style="color:#B8B2AA">{{sepLabel}}</span></span>
+          <input type="range" min="0" max="100" step="1" value="{{sep}}" onChange="{{onSep}}" style="width:100%">
+        </label>
+      </div>
+
+      <div style="flex:1.6 1 520px;min-width:0;position:relative;height:clamp(440px,48vw,640px)" aria-hidden="true">
+        <div style="position:absolute;inset:0;perspective:2000px;perspective-origin:50% 40%">
+          <div style="position:absolute;left:50%;top:52%;width:0;height:0;transform-style:preserve-3d;transform:scale({{xScale}}) rotateX(58deg) rotateZ(-36deg) translateZ({{xOffset}}px);transition:transform .7s cubic-bezier(.2,.7,.2,1)">
+            <sc-for list="{{xSheets}}" as="item" hint-placeholder-count="5">
+              <div style="position:absolute;left:-220px;top:-150px;width:440px;height:300px;transform:translateZ({{item.z}}px);transition:transform .7s cubic-bezier(.2,.7,.2,1),opacity .4s,border-color .4s;opacity:{{item.op}};border:1px solid {{item.border}};background:{{item.bg}};transform-style:preserve-3d">
+                <div style="position:absolute;left:12px;top:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:{{item.labelC}}">{{item.n}} {{item.name}}</div>
+                <img src="{{item.img}}" alt="" style="display:{{item.imgShow}};position:absolute;inset:0;width:100%;height:100%">
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="position:absolute;left:0;bottom:0;max-width:340px;padding:14px 16px;border:1px solid rgba(244,240,235,0.12);background:#0B0B0D;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.7;color:#B8B2AA">
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F;margin-bottom:4px">{{xActiveName}} layer</div>
+          <sc-for list="{{xDetail}}" as="line" hint-placeholder-count="3"><div style="white-space:pre-wrap">{{line}}</div></sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 FOUNDATIONS ============ -->
+<section id="foundations" data-screen-label="06 Foundations" data-component="Foundations" style="position:relative;background:#0B0B0D;padding:clamp(96px,12vw,168px) 0">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <div style="display:flex;align-items:center;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#8C877F"><span style="color:#F4F0EB">05</span><span aria-hidden="true" style="width:40px;height:1px;background:rgba(244,240,235,0.25)"></span><span>Methodology</span></div>
+    <h2 style="margin:32px 0 0;max-width:1000px;font-family:'Funnel Display',system-ui,sans-serif;font-weight:600;font-size:clamp(46px,6.2vw,100px);line-height:0.94;letter-spacing:-0.044em;text-wrap:balance">No guesswork. Just relationships.</h2>
+
+    <ol style="list-style:none;margin:clamp(48px,6vw,88px) 0 0;padding:0;border-top:1px solid rgba(244,240,235,0.14)">
+      <sc-for list="{{principles}}" as="item" hint-placeholder-count="4">
+        <li style="display:flex;flex-wrap:wrap;gap:12px 40px;padding:28px 0;border-bottom:1px solid rgba(244,240,235,0.1);align-items:baseline">
+          <span style="flex:0 0 40px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8C877F">{{item.n}}</span>
+          <span style="flex:1 1 220px;font-family:'Funnel Display',sans-serif;font-size:clamp(24px,2.2vw,32px);font-weight:600;letter-spacing:-0.025em">{{item.term}}</span>
+          <span style="flex:2 1 360px;font-size:17px;line-height:1.55;color:#B8B2AA;text-wrap:pretty">{{item.body}}</span>
+          <span style="flex:1 1 200px;font-family:'IBM Plex Mono',monospace;font-size:15px;color:#F4F0EB;text-align:right;white-space:nowrap">{{item.formula}}</span>
+        </li>
+      </sc-for>
+    </ol>
+
+    <div data-component="IncidenceMatrix" style="margin-top:clamp(56px,7vw,104px);display:flex;flex-wrap:wrap;gap:clamp(32px,5vw,80px);align-items:center">
+      <div style="flex:1 1 320px;min-width:0;max-width:440px">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">The demonstration network as A x = b</div>
+        <p style="margin:14px 0 0;font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#B8B2AA;text-wrap:pretty">Each row is a junction, each column a road. A road leaving a junction is +1, a road entering it is −1. Five equations, six unknowns, rank four: two independent measurements are needed before every road has one answer.</p>
+        <p aria-live="polite" style="margin:20px 0 0;min-height:48px;font-family:'IBM Plex Mono',monospace;font-size:14px;line-height:1.6;color:#F4F0EB">{{matrixCaption}}</p>
+      </div>
+      <div style="flex:1.4 1 460px;min-width:0;overflow-x:auto">
+        <table style="border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:15px;margin:0 auto">
+          <thead>
+            <tr>
+              <th scope="col" style="width:52px"></th>
+              <sc-for list="{{mCols}}" as="c" hint-placeholder-count="6">
+                <th scope="col" style="padding:0"><button type="button" onMouseEnter="{{c.enter}}" onFocus="{{c.enter}}" onMouseLeave="{{c.leave}}" onBlur="{{c.leave}}" style="width:56px;height:44px;background:transparent;border:0;border-bottom:1px solid rgba(244,240,235,0.2);font-family:'IBM Plex Mono',monospace;font-size:13px;color:{{c.color}};cursor:pointer">{{c.id}}</button></th>
+              </sc-for>
+              <th scope="col" style="width:72px;font-weight:400;font-size:13px;color:#8C877F;border-bottom:1px solid rgba(244,240,235,0.2);border-left:1px solid rgba(244,240,235,0.2)">b</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{mRows}}" as="row" hint-placeholder-count="5">
+              <tr>
+                <th scope="row" style="padding:0"><button type="button" onMouseEnter="{{row.enter}}" onFocus="{{row.enter}}" onMouseLeave="{{row.leave}}" onBlur="{{row.leave}}" style="width:52px;height:48px;background:transparent;border:0;font-family:'IBM Plex Mono',monospace;font-size:13px;color:{{row.color}};cursor:pointer;text-align:left">{{row.id}}</button></th>
+                <sc-for list="{{row.cells}}" as="cell" hint-placeholder-count="6">
+                  <td style="width:56px;height:48px;text-align:center;color:{{cell.c}};background:{{cell.bg}};transition:background .2s,color .2s">{{cell.v}}</td>
+                </sc-for>
+                <td style="text-align:right;padding-right:4px;color:{{row.bc}};border-left:1px solid rgba(244,240,235,0.2)">{{row.b}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top:clamp(56px,7vw,104px);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));border-top:1px solid rgba(244,240,235,0.14)">
+      <div style="padding:28px 32px 8px 0">
+        <div style="display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#86FF9A"><span aria-hidden="true" style="width:8px;height:8px;background:#86FF9A"></span>Can be calculated</div>
+        <p style="margin:14px 0 0;font-size:17px;line-height:1.55;color:#B8B2AA;text-wrap:pretty">Any road whose flow is the same in every solution that satisfies the equations and the measurements. These values are exact consequences, not estimates.</p>
+      </div>
+      <div style="padding:28px 32px 8px 0">
+        <div style="display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#FFC857"><span aria-hidden="true" style="width:14px;height:0;border-top:2px dashed #FFC857"></span>Remains unknown</div>
+        <p style="margin:14px 0 0;font-size:17px;line-height:1.55;color:#B8B2AA;text-wrap:pretty">Roads that depend on the null space, whose flows can trade off against each other. FLUX shows the relationship that binds them and which measurement would resolve it.</p>
+      </div>
+      <div style="padding:28px 32px 8px 0">
+        <div style="display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#FF7A64"><span aria-hidden="true" style="width:8px;height:8px;border:1.5px solid #FF7A64"></span>Doesn't add up</div>
+        <p style="margin:14px 0 0;font-size:17px;line-height:1.55;color:#B8B2AA;text-wrap:pretty">Measurements that contradict conservation. FLUX reports the residual and the tolerance it used instead of quietly forcing a fit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 STUDIO CTA ============ -->
+<section id="studio" data-screen-label="07 Open Studio" data-component="StudioCTA" style="position:relative;background:#0B0B0D;padding:clamp(96px,12vw,168px) 0 clamp(72px,8vw,120px);border-top:1px solid rgba(244,240,235,0.08)">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <div style="display:flex;flex-wrap:wrap;gap:40px 64px;align-items:flex-end;justify-content:space-between">
+      <h2 style="margin:0;flex:1 1 640px;max-width:1080px;font-family:'Funnel Display',system-ui,sans-serif;font-weight:600;font-size:clamp(50px,7.4vw,124px);line-height:0.92;letter-spacing:-0.048em;text-wrap:balance">There's more to movement than meets the eye.</h2>
+      <div style="flex:0 1 380px;display:flex;flex-direction:column;gap:24px">
+        <p style="margin:0;font-size:clamp(17px,1.35vw,20px);line-height:1.55;color:#B8B2AA;text-wrap:pretty">Build a network, switch sensors off and see exactly what your measurements can and cannot tell you.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button type="button" onClick="{{openStudio}}" style="display:flex;align-items:center;gap:12px;height:52px;padding:0 24px;background:#F4F0EB;color:#0B0B0D;border:0;border-radius:3px;font-size:16px;font-weight:600;cursor:pointer" style-hover="background:#FFFFFF">Open Studio <span aria-hidden="true">↗</span></button>
+          <a href="#foundations" style="display:flex;align-items:center;height:52px;padding:0 20px;border:1px solid rgba(244,240,235,0.3);border-radius:3px;font-size:16px;font-weight:500" style-hover="border-color:#F4F0EB">Read the methodology</a>
+        </div>
+        <sc-if value="{{studioNote}}" hint-placeholder-val="{{ false }}">
+          <p role="status" style="margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.6;color:#B8B2AA">Prototype: Studio is the next build phase and will open at /studio.</p>
+        </sc-if>
+      </div>
+    </div>
+
+    <div data-layer="StudioPreview" style="position:relative;margin-top:clamp(56px,7vw,96px);aspect-ratio:16/8;min-height:280px;border:1px solid rgba(244,240,235,0.14);background:repeating-linear-gradient(135deg, rgba(244,240,235,0.03) 0 1px, rgba(0,0,0,0) 1px 13px),#0E0E11;display:flex;align-items:center;justify-content:center">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-family:'IBM Plex Mono',monospace;padding:20px">
+        <span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#B8B2AA">Studio preview · /studio</span>
+        <span style="font-size:12px;color:#8C877F">Map-first workspace · City · Network · X-Ray · Sensors</span>
+      </div>
+      <sc-if value="{{annotate}}" hint-placeholder-val="{{ true }}">
+        <div aria-hidden="true" style="position:absolute;right:24px;top:-110px;width:130px;height:110px;border:1px dashed rgba(244,240,235,0.22);display:flex;align-items:flex-end;padding:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.4;color:#8C877F;pointer-events:none">Mascot final perch · sits on frame</div>
+      </sc-if>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- SiteFooter -->
+<footer id="about" data-screen-label="08 Footer" data-component="SiteFooter" style="background:#111114;border-top:1px solid rgba(244,240,235,0.08);padding:clamp(64px,8vw,104px) 0 36px">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)">
+    <div style="display:flex;flex-wrap:wrap;gap:48px 64px;justify-content:space-between">
+      <div style="flex:1 1 360px;max-width:460px;display:flex;flex-direction:column;gap:24px">
+        <img src="assets/flux-lockup-light.png" alt="FLUX" style="height:40px;width:auto;align-self:flex-start">
+        <p style="margin:0;font-size:16px;line-height:1.6;color:#B8B2AA;text-wrap:pretty">FLUX is an urban traffic observability prototype. It models junction flow as equations, solves for unknown traffic and shows which parts of a network the available measurements can and cannot explain.</p>
+      </div>
+      <div style="flex:0 1 520px;display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:32px">
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:15px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Product</span>
+          <a href="#studio" style="color:#B8B2AA" style-hover="color:#F4F0EB">Studio</a>
+          <a href="#technology" style="color:#B8B2AA" style-hover="color:#F4F0EB">Technology</a>
+          <a href="#discover" style="color:#B8B2AA" style-hover="color:#F4F0EB">Discover</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:15px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">Research</span>
+          <a href="#foundations" style="color:#B8B2AA" style-hover="color:#F4F0EB">Methodology</a>
+          <a href="#xray" style="color:#B8B2AA" style-hover="color:#F4F0EB">X-Ray</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:15px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#8C877F">About</span>
+          <a href="#about" style="color:#B8B2AA" style-hover="color:#F4F0EB">About FLUX</a>
+          <a href="#about" style="color:#B8B2AA" style-hover="color:#F4F0EB">PS-08 brief</a>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:clamp(56px,7vw,96px);padding-top:20px;border-top:1px solid rgba(244,240,235,0.1);display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.6;color:#8C877F">
+      <span>PS-08 · City Traffic Flow Solver · Polaris School of Technology</span>
+      <span>All demonstration data is synthetic</span>
+      <span>© 2026 FLUX</span>
+    </div>
+  </div>
+</footer>
+
+<!-- CompanionDock: placeholder for the 3D cat once it leaves the hero -->
+<sc-if value="{{showCompanion}}" hint-placeholder-val="{{ false }}">
+  <aside data-layer="CompanionDock" aria-label="Guide" style="position:fixed;right:20px;bottom:20px;z-index:40;width:300px;display:flex;gap:12px;align-items:flex-start;padding:12px 14px 12px 12px;background:#17171B;border:1px solid rgba(244,240,235,0.14)">
+    <div aria-hidden="true" style="position:relative;flex:none;width:52px;height:52px;border:1px dashed rgba(244,240,235,0.25);display:flex;align-items:center;justify-content:center">
+      <img src="assets/flux-cat-light.png" alt="" style="width:36px;height:auto">
+    </div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#8C877F">Guide</span>
+      <span aria-live="polite" style="font-size:14px;line-height:1.45;color:#F4F0EB;text-wrap:pretty">{{companionText}}</span>
+    </div>
+    <button type="button" onClick="{{dismissCompanion}}" aria-label="Hide guide" style="flex:none;width:28px;height:28px;margin:-4px -6px 0 0;background:transparent;border:0;color:#8C877F;cursor:pointer;font-size:16px" style-hover="color:#F4F0EB">×</button>
+  </aside>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;annotate&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Handoff&quot;},&quot;companion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Mascot&quot;},&quot;autoplay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Hero&quot;},&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Accessibility&quot;}}">
+const INK='#F4F0EB',INK2='#B8B2AA',INK3='#8C877F',GREEN='#86FF9A',AMBER='#FFC857',CORAL='#FF7A64';
+const DUR=7000;
+const SPIN='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
+const SCENES=[
+  {n:'01',city:'Tokyo',shot:'Suggested: Shibuya crossing from above, dusk',coord:'35.6595° N · 139.7005° E',tint:'oklch(0.33 0.05 350 / 0.9)'},
+  {n:'02',city:'Singapore',shot:'Suggested: Marina Bay expressway, night',coord:'1.2834° N · 103.8607° E',tint:'oklch(0.33 0.05 195 / 0.9)'},
+  {n:'03',city:'Mumbai',shot:'Suggested: junction near CSMT, evening',coord:'18.9398° N · 72.8355° E',tint:'oklch(0.35 0.06 65 / 0.9)'},
+  {n:'04',city:'New York',shot:'Suggested: Midtown avenue, blue hour',coord:'40.7580° N · 73.9855° W',tint:'oklch(0.33 0.04 255 / 0.9)'}];
+const ROADS=[
+  {id:'n1',k:'n',d:'M90 210 C220 210 270 80 400 80',lx:205,ly:118},
+  {id:'n2',k:'n',d:'M400 80 C530 80 580 210 710 210',lx:595,ly:118},
+  {id:'c1',k:'c',d:'M90 210 L400 210',lx:322,ly:196},
+  {id:'c2',k:'c',d:'M400 210 L710 210',lx:478,ly:196},
+  {id:'s1',k:'s',d:'M90 210 C220 210 270 340 400 340',lx:205,ly:316},
+  {id:'s2',k:'s',d:'M400 340 C530 340 580 210 710 210',lx:595,ly:316}];
+const NODES=[{id:'A',x:90,y:210,tx:90,ty:240},{id:'N',x:400,y:80,tx:400,ty:58},{id:'C',x:400,y:210,tx:400,ty:240},{id:'S',x:400,y:340,tx:400,ty:372},{id:'B',x:710,y:210,tx:710,ty:240}];
+const SENS={n:{x:245,y:145},c:{x:245,y:210},s:{x:245,y:275}};
+const RS={
+  neutral:{stroke:INK,op:.5,w:2,dash:'none'},
+  measured:{stroke:GREEN,op:1,w:3,dash:'none'},
+  inferred:{stroke:GREEN,op:.75,w:2.5,dash:'none'},
+  synthetic:{stroke:GREEN,op:1,w:3,dash:'none'},
+  unresolved:{stroke:AMBER,op:1,w:2,dash:'6 7'},
+  selected:{stroke:INK,op:1,w:4,dash:'none'},
+  dim:{stroke:INK,op:.14,w:2,dash:'none'},
+  conflict:{stroke:CORAL,op:1,w:2.5,dash:'none'}};
+const CORR={n:'North',c:'Central',s:'South'};
+const BASE={n:260,c:340};
+// Illustrative city grid for section 01
+const BSN=[[60,70],[250,55],[440,80],[650,60],[80,210],[270,200],[450,225],[640,205],[60,350],[260,360],[430,340],[660,355]];
+const BSE=[[0,1,'m'],[1,2,'u'],[2,3,'u'],[4,5,'i'],[5,6,'m'],[6,7,'i'],[8,9,'m'],[9,10,'i'],[10,11,'u'],[0,4,'i'],[4,8,'i'],[1,5,'u'],[5,9,'i'],[2,6,'u'],[6,10,'u'],[3,7,'u'],[7,11,'m']];
+
+function solve(north,central,south){
+  const T=900, known={};
+  if(north) known.n=BASE.n; if(central) known.c=BASE.c; if(south!=null) known.s=south;
+  const keys=['n','c','s'], unk=keys.filter(k=>known[k]==null);
+  const sumK=Object.values(known).reduce((a,b)=>a+b,0);
+  const vals={...known}; let kind, rel=null, residual=0;
+  if(unk.length===0){ residual=sumK-T; kind=residual===0?'redundant':'inconsistent'; }
+  else if(unk.length===1){ const v=T-sumK; if(v<0) kind='infeasible'; else { vals[unk[0]]=v; kind='unique'; } }
+  else { kind='under'; rel={keys:unk,sum:T-sumK}; }
+  const nMeas=Object.keys(known).length;
+  const rank=Math.min(6,4+nMeas);
+  const detCorr=keys.filter(k=>vals[k]!=null && kind!=='inconsistent' && kind!=='infeasible');
+  return {known,vals,kind,rel,residual,unk,sumK,rank,dof:6-rank,det:detCorr.length*2};
+}
+
+class Component extends DCLogic {
+  state={scene:0,playing:true,navSolid:false,section:'top',menuOpen:false,vw:1440,
+    bs:0,step:0,north:true,central:true,south:null,southDraft:'300',draftErr:'',solving:false,spin:0,guided:false,
+    layer:1,sep:60,hc:-1,hr:-1,companionOff:false,studioNote:false};
+  progRefs=SCENES.map(()=>React.createRef());
+  inputRef=React.createRef();
+  rm(){ return !!this.props.reducedMotion || (typeof matchMedia!=='undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  componentDidMount(){
+    if(this.rm() || this.props.autoplay===false) this.setState({playing:false});
+    this.onResize=()=>this.setState({vw:window.innerWidth});
+    this.onResize(); window.addEventListener('resize',this.onResize);
+    this.onScroll=()=>{
+      const y=window.scrollY||document.documentElement.scrollTop;
+      const ids=['blind-spots','technology','discover','xray','foundations','studio','about'];
+      let cur='top'; const h=window.innerHeight;
+      for(const id of ids){ const el=document.getElementById(id); if(el && el.getBoundingClientRect().top < h*0.5) cur=id; }
+      const solid=y>40;
+      if(solid!==this.state.navSolid || cur!==this.state.section) this.setState({navSolid:solid,section:cur});
+    };
+    window.addEventListener('scroll',this.onScroll,{passive:true}); this.onScroll();
+    this.onClick=(e)=>{
+      const a=e.target.closest && e.target.closest('a[href^="#"]'); if(!a) return;
+      const id=a.getAttribute('href').slice(1); const el=id && document.getElementById(id); if(!el) return;
+      e.preventDefault(); this.scrollTo(el);
+    };
+    document.addEventListener('click',this.onClick);
+    this.elapsed=0; this.last=performance.now();
+    const loop=(now)=>{
+      const dt=now-this.last; this.last=now;
+      if(this.state.playing){ this.elapsed+=dt; if(this.elapsed>=DUR){ this.elapsed=0; this.setState(s=>({scene:(s.scene+1)%SCENES.length})); } }
+      this.progRefs.forEach((r,i)=>{ if(r.current) r.current.style.transform='scaleX('+(i===this.state.scene?Math.min(1,this.elapsed/DUR):(i<this.state.scene?1:0))+')'; });
+      this.raf=requestAnimationFrame(loop);
+    };
+    this.raf=requestAnimationFrame(loop);
+  }
+  componentWillUnmount(){
+    window.removeEventListener('resize',this.onResize); window.removeEventListener('scroll',this.onScroll);
+    document.removeEventListener('click',this.onClick); cancelAnimationFrame(this.raf);
+    this.clearGuide(); clearInterval(this.spinT);
+  }
+  scrollTo(el){ const top=el.getBoundingClientRect().top+window.scrollY-(el.id==='top'?0:8); window.scrollTo({top,behavior:this.rm()?'auto':'smooth'}); }
+  solveAnim(){
+    if(this.rm()) return;
+    clearInterval(this.spinT); clearTimeout(this.spinEnd);
+    this.setState({solving:true});
+    this.spinT=setInterval(()=>this.setState(s=>({spin:(s.spin+1)%SPIN.length})),80);
+    this.spinEnd=setTimeout(()=>{clearInterval(this.spinT); this.setState({solving:false});},560);
+  }
+  clearGuide(){ [this.g1,this.g2,this.g3,this.g0].forEach(clearTimeout); }
+  setExp(patch){ this.clearGuide(); this.setState({...patch,guided:false}); this.solveAnim(); }
+  runGuided(){
+    this.clearGuide();
+    this.setState({north:true,central:true,south:null,southDraft:'300',draftErr:'',guided:true}); this.solveAnim();
+    this.g1=setTimeout(()=>{this.setState({central:false}); this.solveAnim();},2200);
+    this.g2=setTimeout(()=>{this.setState({south:300,southDraft:'300'}); this.solveAnim();},5000);
+    this.g3=setTimeout(()=>this.setState({guided:false}),6200);
+  }
+  applySouth(){
+    const raw=String(this.state.southDraft).trim();
+    const v=Number(raw);
+    if(raw===''||!Number.isFinite(v)||!Number.isInteger(v)||v<0||v>900){ this.setState({draftErr:'Enter a whole number from 0 to 900.'}); return; }
+    this.setExp({south:v,draftErr:''});
+  }
+
+  renderVals(){
+    const s=this.state, rm=this.rm();
+    const annotate=this.props.annotate ?? true;
+    const isWide=s.vw>=900;
+    // nav
+    const navMap={technology:'Technology',xray:'Technology',foundations:'Technology',discover:'Discover',studio:'Studio',about:'About'};
+    const activeNav=navMap[s.section]||'';
+    const navItems=[['Studio','#studio'],['Technology','#technology'],['Discover','#discover'],['About','#about']].map(([label,href])=>({
+      label,href,current:activeNav===label?'true':undefined,color:activeNav===label?INK:INK2,dot:activeNav===label?1:0}));
+    // hero
+    const scenes=SCENES.map((sc,i)=>({...sc,opacity:i===s.scene?1:0,pressed:i===s.scene?'true':'false',color:i===s.scene?INK:INK3,ref:this.progRefs[i],
+      select:()=>{this.elapsed=0; this.setState({scene:i});}}));
+    const mobileMascot=s.vw<700;
+
+    // 01 blind spots
+    const bsKey=['measured','connected','unresolved'][s.bs];
+    const bsEdges=BSE.map(([a,b,c])=>{
+      let stroke=INK,w=1.5,dash='none',op=.5;
+      if(c==='m'){stroke=GREEN;w=3;op=1;}
+      else if(bsKey==='measured'){dash='2 7';op=.22;}
+      else if(bsKey==='connected'){op=.55;}
+      else { if(c==='i'){stroke=GREEN;w=2;op=.55;} else {stroke=AMBER;w=2;dash='5 6';op=1;} }
+      return {x1:BSN[a][0],y1:BSN[a][1],x2:BSN[b][0],y2:BSN[b][1],stroke,w,dash,op};
+    });
+    const bsNodes=BSN.map(([x,y])=>({x,y,r:bsKey==='connected'?7:4,op:bsKey==='measured'?.35:1}));
+    const bsSensors=BSE.filter(e=>e[2]==='m').map(([a,b])=>({x:(BSN[a][0]+BSN[b][0])/2-6,y:(BSN[a][1]+BSN[b][1])/2-6}));
+    const bsData=[
+      ['Measured','Counters record flow on a small share of roads. Everything else is blank.','4 of 17 roads measured'],
+      ['Connected','Every vehicle entering a junction must leave it. Measured and unmeasured roads share the same equations.','12 junctions · 12 conservation equations'],
+      ['Unresolved','Some gaps can be filled exactly. Others cannot, and filling them anyway produces confident wrong numbers.','derivable vs undetermined']];
+    const bsTabs=bsData.map((d,i)=>({n:'0'+(i+1),title:d[0],body:d[1],selected:s.bs===i?'true':'false',op:s.bs===i?1:.5,select:()=>this.setState({bs:i})}));
+
+    // 02 how it works
+    const stepData=[
+      ['Model','Draw junctions and roads, or load a network. Every road becomes an unknown and every junction an equation.'],
+      ['Solve','Measured flows are substituted and the system is solved exactly, then classified as unique, underdetermined or inconsistent.'],
+      ['Inspect','Select any road to see the equations and elimination steps behind its value.'],
+      ['Discover','Where flows stay unresolved, FLUX shows which additional measurement would pin them down.']];
+    const steps=stepData.map((d,i)=>({n:'0'+(i+1),title:d[0],body:d[1],selected:s.step===i?'true':'false',bar:s.step===i?1:0,color:s.step===i?INK:INK3,show:s.step===i?'block':'none',select:()=>this.setState({step:i})}));
+    const stepMaps=[
+      {map:{},labels:{n1:'n1',n2:'n2',c1:'c1',c2:'c2',s1:'s1',s2:'s2'},sensors:[]},
+      {map:{n1:'measured',c1:'measured',n2:'inferred',c2:'inferred',s1:'inferred',s2:'inferred'},labels:{n1:'n1 · 260',n2:'n2 · 260',c1:'c1 · 340',c2:'c2 · 340',s1:'s1 · 300',s2:'s2 · 300'},sensors:[['n','on'],['c','on']]},
+      {map:{n1:'dim',n2:'dim',c1:'measured',c2:'selected',s1:'dim',s2:'dim'},labels:{c1:'c1 · 340',c2:'c2 · 340'},sensors:[['c','on']]},
+      {map:{n1:'measured',n2:'inferred',c1:'unresolved',c2:'unresolved',s1:'unresolved',s2:'unresolved'},labels:{n1:'n1 · 260',n2:'n2 · 260',c1:'c1 · ?',c2:'c2 · ?',s1:'s1 · ?',s2:'s2 · ?'},sensors:[['n','on'],['c','off'],['s','rec']]}];
+    const sm=stepMaps[s.step];
+    const mkRoads=(map,labels)=>ROADS.map(r=>{const st=map[r.id]||'neutral',x=RS[st];
+      const flow=!rm&&['measured','inferred','synthetic'].includes(st);
+      const lc=st==='unresolved'?AMBER:st==='conflict'?CORAL:(st==='measured'||st==='inferred'||st==='synthetic')?GREEN:st==='selected'?INK:INK2;
+      return {d:r.d,stroke:x.stroke,w:x.w,dash:x.dash,op:x.op,flowOp:flow?.9:0,lx:r.lx,ly:r.ly,label:labels[r.id]||'',lc};});
+    const stageRoads=mkRoads(sm.map,sm.labels);
+    const stageSensors=sm.sensors.map(([k,st])=>({x:SENS[k].x-7,y:SENS[k].y-7,cx:SENS[k].x,cy:SENS[k].y,
+      fill:st==='on'?GREEN:'#0B0B0D',stroke:st==='on'?GREEN:st==='off'?CORAL:INK,dash:st==='rec'?'3 3':'none',pulse:st==='rec'&&!rm?1:0}));
+    const L=(t,c)=>({t,c:c||INK2});
+    const stageLinesAll=[
+      [L('A   n1 + c1 + s1 = 900',INK),L('N   n1 − n2 = 0'),L('C   c1 − c2 = 0'),L('S   s1 − s2 = 0'),L('B   n2 + c2 + s2 = 900'),L('5 equations · 6 unknowns',INK3)],
+      [L('measured   n1 = 260 · c1 = 340',GREEN),L('A   s1 = 900 − 260 − 340 = 300'),L('N,C,S   n2 = 260 · c2 = 340 · s2 = 300'),L('→ unique solution · 6 / 6 determined',INK)],
+      [L('selected   c2',INK),L('C   c1 − c2 = 0   ⇒   c2 = c1'),L('sensor   c1 = 340',GREEN),L('→ c2 = 340, inferred from 1 equation',INK)],
+      [L('sensor c1 offline',CORAL),L('A   c1 + s1 = 640'),L('1 degree of freedom · 2 / 6 determined',AMBER),L('→ measure s1 or s2 to resolve',INK)]];
+    const stageTag=['6 unknowns','unique','road c2','1 free variable'][s.step];
+
+    // 03 experiment
+    const R=solve(s.north,s.central,s.south);
+    const roadStatus={}, labels={}, rowsData=[];
+    ['n','c','s'].forEach(k=>{
+      const v=R.vals[k]; const bad=R.kind==='inconsistent'||R.kind==='infeasible';
+      const isMeas=R.known[k]!=null, synth=k==='s'&&s.south!=null;
+      [1,2].forEach(seg=>{
+        const id=k+seg; let st,lab;
+        if(bad && isMeas && seg===1){st='conflict';lab=synth?'Synthetic':'Measured';}
+        else if(bad){st=isMeas?'conflict':'unresolved';lab=isMeas?'Conflicting':'Unresolved';}
+        else if(v==null){st='unresolved';lab='Unresolved';}
+        else if(seg===1&&isMeas){st=synth?'synthetic':'measured';lab=synth?'Synthetic':'Measured';}
+        else {st='inferred';lab='Inferred';}
+        roadStatus[id]=st;
+        const showV=v!=null&&!(bad&&!isMeas);
+        labels[id]=id+' · '+(showV?v:'?');
+        const c=st==='unresolved'?AMBER:st==='conflict'?CORAL:st==='inferred'?GREEN:INK;
+        rowsData.push({id,corridor:CORR[k],value:showV?String(v):'—',status:lab,c});
+      });
+    });
+    const expRoads=mkRoads(roadStatus,labels);
+    const pct=(p)=>p.toFixed(3)+'%';
+    const toggle=(k)=>()=>this.setExp(k==='n'?{north:!s.north}:{central:!s.central});
+    const expSensors=[
+      {k:'n',on:s.north,onClick:toggle('n'),name:'North sensor on n1'},
+      {k:'c',on:s.central,onClick:toggle('c'),name:'Central sensor on c1'}].map(o=>({
+        left:pct(SENS[o.k].x/8),top:pct(SENS[o.k].y/4.2),onClick:o.onClick,pressed:o.on?'true':'false',
+        aria:o.name+(o.on?', online. Press to switch off':', offline. Press to restore'),
+        fill:o.on?GREEN:'#0E0E11',border:o.on?GREEN:CORAL,borderStyle:'solid',glyph:o.on?'':'×'}));
+    expSensors.push({left:pct(SENS.s.x/8),top:pct(SENS.s.y/4.2),pressed:s.south!=null?'true':'false',
+      onClick:()=>{const el=this.inputRef.current; if(el){el.focus(); el.select&&el.select();}},
+      aria:s.south!=null?'Synthetic reading on s1: '+s.south+' veh/h':'Empty measurement slot on s1. Press to enter a synthetic reading',
+      fill:s.south!=null?INK:'transparent',border:s.south!=null?INK:INK2,borderStyle:'dashed',glyph:''});
+    const sensorButtons=[['North · n1',s.north,toggle('n')],['Central · c1',s.central,toggle('c')]].map(([label,on,fn])=>({
+      label,onClick:fn,pressed:on?'true':'false',state:on?'online':'offline',stateColor:on?GREEN:CORAL,dot:on?GREEN:CORAL,border:on?'rgba(244,240,235,0.24)':'rgba(255,122,100,0.6)'}));
+    const phase=s.south!=null?2:(!s.central?1:0);
+    const expStepData=[['Full picture','Two sensors determine all six roads.'],['Go blind','Switch off the central sensor.'],['Measure again','Enter a synthetic reading on s1.']];
+    const expSteps=expStepData.map((d,i)=>({n:'0'+(i+1),title:d[0],body:d[1],current:i===phase?'step':undefined,
+      state:i<phase?'· done':i===phase?'· now':'',op:i<=phase?1:.5,bar:i===phase?INK:i<phase?'rgba(134,255,154,0.6)':'transparent'}));
+    const det=R.det;
+    const detColor=R.kind==='under'?AMBER:(R.kind==='inconsistent'||R.kind==='infeasible')?CORAL:INK;
+    const detBars=Array.from({length:6},(_, i)=>({c:i<det?GREEN:(R.kind==='under'||R.kind==='inconsistent'||R.kind==='infeasible')?'rgba(255,200,87,0.28)':'rgba(244,240,235,0.12)'}));
+    let statusText,statusColor,explain;
+    const names=k=>CORR[k].toLowerCase();
+    if(R.kind==='unique'){
+      statusText='Unique solution'; statusColor=GREEN;
+      const k=R.unk[0], others=['n','c','s'].filter(x=>x!==k).map(x=>R.known[x]);
+      const pre=s.south!=null?'The synthetic reading on s1 restores a unique solution. ':(k==='s'?'North and central are measured. ':'');
+      explain=pre+'Conservation at junction A fixes the '+names(k)+' corridor: 900 − '+others.join(' − ')+' = '+R.vals[k]+'.';
+    } else if(R.kind==='redundant'){
+      statusText='Unique · one reading is redundant'; statusColor=GREEN;
+      explain='Every corridor is measured and the readings agree with conservation at junction A. One of them adds no new information.';
+    } else if(R.kind==='under'){
+      statusText='Underdetermined · '+R.dof+' degree'+(R.dof>1?'s':'')+' of freedom'; statusColor=AMBER;
+      const ks=R.rel.keys;
+      explain='The '+ks.map(names).join(' and ')+' corridors share '+R.rel.sum+' veh/h, but any split satisfies the equations. FLUX reports the relationship '+ks.map(k=>k+'1').join(' + ')+' = '+R.rel.sum+', not a guessed value.';
+    } else if(R.kind==='inconsistent'){
+      statusText='Inconsistent · residual '+Math.abs(R.residual)+' veh/h'; statusColor=CORAL;
+      explain='The readings sum to '+R.sumK+', not 900. Conservation at junction A cannot hold, so FLUX flags the conflict instead of forcing a solution.';
+    } else {
+      statusText='Infeasible · implies negative flow'; statusColor=CORAL;
+      explain='These readings leave a negative flow on the remaining corridor. Check the synthetic value.';
+    }
+    const sysLines=[
+      {t:'A  n1 + c1 + s1 = 900',c:INK,tag:'junction'},
+      {t:'N  n1 = n2',c:INK2,tag:''},{t:'C  c1 = c2',c:INK2,tag:''},{t:'S  s1 = s2',c:INK2,tag:''},
+      {t:'n1 = 260',c:s.north?GREEN:CORAL,deco:s.north?'none':'line-through',tag:s.north?'sensor':'offline'},
+      {t:'c1 = 340',c:s.central?GREEN:CORAL,deco:s.central?'none':'line-through',tag:s.central?'sensor':'offline'}];
+    if(s.south!=null) sysLines.push({t:'s1 = '+s.south,c:INK,tag:'synthetic'});
+    if(R.kind==='under') sysLines.push({t:'→ '+R.rel.keys.map(k=>k+'1').join(' + ')+' = '+R.rel.sum,c:AMBER,tag:'unresolved'});
+    else if(R.kind==='unique') sysLines.push({t:'→ '+R.unk[0]+'1 = '+R.vals[R.unk[0]],c:GREEN,tag:'inferred'});
+    else if(R.kind==='inconsistent') sysLines.push({t:'→ residual '+R.residual,c:CORAL,tag:'conflict'});
+    sysLines.forEach(l=>{l.deco=l.deco||'none';});
+    const draftMsg=s.draftErr||(s.south!=null?'Labelled synthetic. Not a field measurement.':'Synthetic value for demonstration only.');
+
+    // 04 x-ray
+    const layerData=[
+      ['City','The physical streets, buildings and intersections, rendered from the same graph.',['Procedural city · R3F scene','Selection syncs with every layer']],
+      ['Network','Junctions become nodes and roads become directed edges with a direction of travel.',['5 junctions · 6 directed roads','A → N, C, S → B']],
+      ['Sensors','Where flow is actually measured, and which sensors are offline.',['n1 · sensor online','c1 · sensor online','s1 · empty slot']],
+      ['Equations','One conservation equation per junction, with measured values moved to the right-hand side.',['A  n1 + c1 + s1 = 900','N  n1 = n2 · C  c1 = c2 · S  s1 = s2']],
+      ['Results','Determined flows, unresolved relationships and residuals, traced back to their equations.',['n · 260   c · 340   s · 300','6 / 6 determined · residual 0']]];
+    const sep=s.sep, gap=20+sep*0.9;
+    const xLayers=layerData.map((d,i)=>({n:'0'+(i+1),name:d[0],body:d[1],selected:s.layer===i?'true':'false',color:s.layer===i?INK:INK3,show:s.layer===i?'block':'none',select:()=>this.setState({layer:i})}));
+    const xImgs=['','assets/v1/xray-network.svg','assets/v1/xray-sensors.svg','assets/v1/xray-equations.svg','assets/v1/xray-results.svg'];
+    const xSheets=layerData.map((d,i)=>({n:'0'+(i+1),name:d[0],z:i*gap+(s.layer===i?36:0),op:s.layer===i?1:.5,
+      border:s.layer===i?'rgba(244,240,235,0.7)':'rgba(244,240,235,0.16)',labelC:s.layer===i?INK:INK3,
+      bg:i===0?'repeating-linear-gradient(135deg, rgba(244,240,235,0.05) 0 1px, rgba(0,0,0,0) 1px 11px),rgba(23,23,27,0.92)':'rgba(17,17,20,0.78)',
+      img:xImgs[i]||'assets/v1/xray-network.svg',imgShow:xImgs[i]?'block':'none'}));
+    const xScale=s.vw<700?0.62:s.vw<1100?0.8:1;
+
+    // 05 matrix
+    const COLS=['n1','n2','c1','c2','s1','s2'];
+    const ROWS=[['A',[1,0,1,0,1,0],900,'A: n1 + c1 + s1 = 900'],['N',[-1,1,0,0,0,0],0,'N: n2 − n1 = 0'],['C',[0,0,-1,1,0,0],0,'C: c2 − c1 = 0'],['S',[0,0,0,0,-1,1],0,'S: s2 − s1 = 0'],['B',[0,-1,0,-1,0,-1],-900,'B: −n2 − c2 − s2 = −900']];
+    const ENDS={n1:['A','N'],n2:['N','B'],c1:['A','C'],c2:['C','B'],s1:['A','S'],s2:['S','B']};
+    const fmt=v=>v===0?'0':(v>0?'+'+v:'−'+Math.abs(v));
+    const mCols=COLS.map((id,c)=>({id,color:s.hc===c?INK:INK2,enter:()=>this.setState({hc:c,hr:-1}),leave:()=>this.setState({hc:-1})}));
+    const mRows=ROWS.map(([id,cells,b],r)=>({id,b:fmt(b).replace('+',''),bc:s.hr===r?INK:INK3,color:s.hr===r?INK:INK2,
+      enter:()=>this.setState({hr:r,hc:-1}),leave:()=>this.setState({hr:-1}),
+      cells:cells.map((v,c)=>{const on=s.hc===c||s.hr===r; return {v:fmt(v),c:on&&v!==0?GREEN:v!==0?INK:'rgba(244,240,235,0.28)',bg:on?'rgba(244,240,235,0.06)':'transparent'};})}));
+    let matrixCaption='Hover or focus a road or junction.';
+    if(s.hc>=0){const id=COLS[s.hc]; matrixCaption=id+' leaves '+ENDS[id][0]+' (+1) and enters '+ENDS[id][1]+' (−1).';}
+    if(s.hr>=0) matrixCaption=ROWS[s.hr][3];
+    const principles=[
+      ['01','Graph theory','A road network is a directed graph. Junctions are nodes, roads are edges with a direction of travel.','G = (V, E)'],
+      ['02','Conservation','In steady state, what flows into a junction flows out. Each junction contributes one linear equation.','Σ in = Σ out'],
+      ['03','Linear algebra','The equations stack into a matrix. Measured roads move to the right-hand side; the rest are unknowns.','A x = b'],
+      ['04','Observability','The rank of the system says how many unknowns are fixed. Each missing rank is a freedom no algorithm can guess away.','rank A = n ⇒ unique']].map(p=>({n:p[0],term:p[1],body:p[2],formula:p[3]}));
+
+    // companion
+    const hints={
+      'blind-spots':'Some roads are measured. Most are not. Switch between the three views.',
+      technology:'Step through the four stages. It is the same network each time.',
+      discover:phase===0?'Try switching off the central sensor.':phase===1?'Now enter a reading on the southern corridor.':'Visibility restored. Try a value that breaks conservation.',
+      xray:'Pick a layer, or pull the layers apart.',
+      foundations:'Hover a column to see which junctions a road connects.',
+      studio:'That is the tour. Studio is where you build your own network.',
+      about:'All the numbers on this page come from one synthetic network.'};
+    const showCompanion=(this.props.companion ?? true)&&!s.companionOff&&s.section!=='top'&&s.vw>=760;
+
+    return {
+      annotate,isWide,isNarrow:!isWide,navItems,menuOpen:s.menuOpen&&!isWide,menuOpenStr:s.menuOpen?'true':'false',menuLabel:s.menuOpen?'Close':'Menu',
+      toggleMenu:()=>this.setState(x=>({menuOpen:!x.menuOpen})),closeMenu:()=>this.setState({menuOpen:false}),
+      navH:s.navSolid?64:(isWide?80:64),navBg:s.navSolid||s.menuOpen?'rgba(11,11,13,0.96)':'rgba(11,11,13,0)',navLine:s.navSolid?'rgba(244,240,235,0.1)':'rgba(244,240,235,0)',
+      scenes,playing:s.playing,paused:!s.playing,playLabel:s.playing?'Pause background video':'Play background video',
+      togglePlay:()=>this.setState(x=>({playing:!x.playing})),
+      mascotRight:mobileMascot?'12px':'clamp(16px,6vw,112px)',mascotBottom:mobileMascot?'auto':'104px',mascotW:mobileMascot?'130px':'clamp(240px,26vw,400px)',
+      watchDemo:()=>{const el=document.getElementById('discover'); if(el) this.scrollTo(el); this.clearGuide(); this.g0=setTimeout(()=>this.runGuided(),rm?0:700);},
+      bsTabs,bsEdges,bsNodes,bsSensors,bsCaption:bsData[s.bs][2],bsAria:'Illustrative road network, view: '+bsData[s.bs][0],
+      bsLegendI:bsKey==='unresolved'?1:.35,bsLegendU:bsKey==='unresolved'?1:.35,
+      steps,stageRoads,stageSensors,stageLines:stageLinesAll[s.step],stageTag,stepTitle:stepData[s.step][0],nodes:NODES,
+      expSteps,expRoads,expSensors,sensorButtons,expAria:'Three-corridor network. '+statusText+'. '+det+' of 6 roads determined.',
+      southDraft:s.southDraft,inputRef:this.inputRef,
+      onDraft:e=>this.setState({southDraft:e.target.value,draftErr:''}),
+      onDraftKey:e=>{if(e.key==='Enter') this.applySouth();},
+      applySouth:()=>this.applySouth(),applyLabel:s.south!=null?'Update':'Apply',hasSouth:s.south!=null,
+      clearSouth:()=>this.setExp({south:null}),
+      draftMsg,draftMsgColor:s.draftErr?CORAL:INK3,
+      runGuided:()=>this.runGuided(),guidedLabel:s.guided?'Running…':'Guided run',
+      resetExp:()=>this.setExp({north:true,central:true,south:null,southDraft:'300',draftErr:''}),
+      detCount:String(det),detColor,detBars,statusText,statusColor,explain,spinner:s.solving?SPIN[s.spin]:'',
+      rank:R.rank,sysLines,roadRows:rowsData,
+      xLayers,xSheets,xOffset:-2*gap,xScale,sep:s.sep,sepLabel:Math.round(gap)+' px',onSep:e=>this.setState({sep:Number(e.target.value)}),
+      xActiveName:layerData[s.layer][0],xDetail:layerData[s.layer][2],
+      principles,mCols,mRows,matrixCaption,
+      openStudio:()=>this.setState({studioNote:true}),studioNote:s.studioNote,
+      showCompanion,companionText:hints[s.section]||'',dismissCompanion:()=>this.setState({companionOff:true})
+    };
+  }
+}
+</script>
+</body>
+</html>
