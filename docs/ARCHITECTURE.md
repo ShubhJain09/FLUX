@@ -1,44 +1,50 @@
 # Architecture
-## Stack (proposed)
-React + TypeScript + Vite; CSS tokens with Tailwind/shadcn primitives where useful; Zustand; React Flow (@xyflow/react); Motion; KaTeX; optional Three.js/React Three Fiber/Drei; Vitest and Playwright. Choose compatible versions and commit lockfile. Landing-specific choices (CSS Modules, no Tailwind/KaTeX on the landing page, R3F later for the mascot only) are in docs/handoff/IMPLEMENTATION_PLAN.md; Studio may still use Tailwind/shadcn primitives and React Flow where useful. No backend for core prototype unless rules require one.
 
-## Planned layout (create files only when needed)
-```text
-src/
-  app/                     # entry, routes, shell
-  core/
-    network/               # types, validation
-    algebra/               # matrix, RREF and null space
-    solver/                # equation construction and result classification
-    observability/         # rank, recommendations, failure impact
-  features/
-    studio/                # workspace composition and inspector
-    network/               # 2D editor and custom edges
-    city/                  # scene, geometry, materials, animation
-    mathematics/           # equations, matrix and derivation
-    sensors/               # measurement controls and analysis
-    landing/               # marketing and guided experiment
-  store/                   # domain actions, selection, revision
-  components/              # reusable UI primitives
-  styles/                  # tokens and global styles
-  data/                    # synthetic examples
-  tests/                   # cross-feature tests if needed
-```
-Pure core never imports higher layers. Feature components call store actions and consume selectors. The store calls core functions. Layout and display never write calculated values as measurements. Keep unit tests adjacent to code; browser tests under tests/e2e.
+FLUX runs the traffic model and verification in the browser. Studio derives its results from a single network document. The map and schematic present those results, while account and workspace services handle identity and persistence.
 
-## Contracts
-```ts
-interface Junction { id: string; name: string; externalInflow: number; externalOutflow: number }
-interface Road { id: string; sourceId: string; targetId: string; capacity: number; measuredFlow: number | null }
-interface TrafficNetwork { junctions: Junction[]; roads: Road[] }
-interface JunctionLayout { junctionId: string; x: number; y: number }
-type AlgebraicStatus = 'unique' | 'infinite' | 'inconsistent';
-type RoadStatus = 'measured' | 'inferred' | 'unresolved';          // algebraic determinacy only
-type FeasibilityStatus = 'feasible' | 'violated' | 'not-established' | 'not-applicable';
-// Entity IDs are unique within one network; global identity is `${networkId}:${entityId}`.
-// Display labels are never identifiers. Full result contract: docs/handoff/IMPLEMENTATION_PLAN.md §4.1.
-```
-Use stable IDs, deterministic ordering and finite numeric checks. Solver output includes rank, pivot/free columns, null-space or equivalent expressions, road results, conservation residuals and row operations. Separately return physical feasibility (feasible, violated, not established, or not applicable when inconsistent), with its violations and any flows forced by non-negativity (docs/MATHEMATICS.md). For inconsistent systems suppress inferred values. A network revision ties solver result to inputs; layout-only changes need not solve again.
+![FLUX system architecture showing browser presentation, the independent solver, geographic rendering, and Firebase services.](assets/diagrams/architecture.svg)
 
-## Rendering
-2D is the editing authority. Generate 3D road meshes from endpoints and stable IDs; seeded decorative buildings must not overlap roads. Visual crossing does not create a junction. Shared selection drives all representations. Use CSS 3D + Motion for accessible analytical sheets; do not build a second WebGL renderer for UI. Use instancing, shared geometry, adaptive DPR, reduced motion and a 2D fallback. Never calculate traffic in render callbacks.
+## Runtime
+
+| Layer | Implementation |
+| --- | --- |
+| Public site and Studio | React, strict TypeScript, Vite, CSS Modules, and Motion. Studio, account pages, and public information pages load on demand. |
+| Mathematical engine | Framework-independent TypeScript in [`src/core`](../src/core). It validates inputs, builds equations, reduces matrices, classifies results, and evaluates determinacy and physical bound evidence. |
+| Studio state and evidence | A React context and reducer manage a versioned document. Pure view models derive one current result for the map, schematic, inspector, Discover, and Blackout. The verification model independently checks original junction balances. |
+| Geographic view | MapLibre GL JS and deck.gl use a curated OpenStreetMap network and tiles served by OpenFreeMap. The 2D schematic uses the same document and results. |
+| Identity and workspaces | Firebase Authentication and Cloud Firestore. Studio waits for sign-in before loading. Firestore rules enforce access. |
+| Hosting | Firebase Hosting serves the Vite build with explicit SPA rewrites and cache headers. |
+
+## From edit to result
+
+1. Studio edits a [versioned document](../src/features/studio/model/document.ts) with a canonical directed network, layout, and optional geographic road geometry. IDs tie roads, measurements, labels, and map geometry together. Display names can change independently.
+2. The [Studio reducer](../src/features/studio/state/StudioStore.tsx) applies the edit. The [derived view](../src/features/studio/state/studioView.ts) rebuilds the current solve, verification, and mode-specific outputs from the document.
+3. The canvas, inspector, and evidence panel read those outputs. Zero is a known value, `null` is unknown, and calculated values stay separate from source measurements. Map tiles supply context and have no effect on the equations.
+4. A local network can be restored from browser storage or exported as JSON. Cloud saves persist the document and a summary. A revision check in the Firestore transaction rejects stale saves and the rules enforce revision progression.
+
+## Rendering and geography
+
+Bengaluru's curated OSM fixture supplies road geometry, directed connections, and junction positions. OpenFreeMap supplies the background tiles. Building geometry is illustrative where heights are estimated, and particles communicate direction and volume without representing tracked vehicles.
+
+Studio supports geographic 3D, plan view, and the schematic. Network editing uses the same document in the map and schematic. Studio switches to the schematic when hardware WebGL or tiles are unavailable. Narrow layouts stack the workspace panels. [Geographic fixture](../fixtures/geo/bengaluru-cbd.json) · [Studio closeout](handoff/PHASE_04C_CLOSEOUT_REPORT.md)
+
+## Identity and access
+
+Studio's route gate provides the sign-in experience. [Firestore rules](../firestore.rules) separately enforce ownership, application suspension, and administrator access. Administrator roles are managed through trusted Firebase tooling. FLUX Control can report stored profile and workspace counts and suspend application access. Firebase Authentication account disablement and deletion are managed outside FLUX Control.
+
+Public routes work without cloud configuration. Local Studio and account checks use the Auth and Firestore emulators under `demo-flux`. See [Getting started](GETTING_STARTED.md) and [Firebase setup](handoff/FIREBASE_SETUP.md).
+
+## Source map
+
+| Path | Responsibility |
+| --- | --- |
+| [`src/app`](../src/app) | Browser entry and route selection |
+| [`src/core`](../src/core) | Network types, algebra, equations, constraints, and observability |
+| [`src/view-models`](../src/view-models) | Shared computed presentation data |
+| [`src/features/studio`](../src/features/studio) | Editor, modes, visualization, verification, and persistence controls |
+| [`src/features/account`](../src/features/account) | Authentication, workspace services, and FLUX Control |
+| [`src/features/landing`](../src/features/landing) | Public landing and interactive demonstrations |
+| [`src/features/info`](../src/features/info) | Help, contact, privacy, and terms |
+| [`fixtures`](../fixtures) and [`tests`](../tests) | Reference networks and regression suites |
+
+See [Mathematics](MATHEMATICS.md) for the solver contract, [Product requirements](PRD.md) for the original scope, and [Roadmap](ROADMAP.md) for proposals.

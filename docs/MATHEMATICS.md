@@ -1,45 +1,62 @@
-# Mathematical specification
-All flows use vehicles/hour. Steady-state exact measurements and known external boundary flows are assumed. No queues, speed or travel time inferred. Directed roads have nonnegative flow; capacity is a separate configured constraint.
+# Mathematical method
 
-## Conservation
-Let B have +1 at the source and -1 at the target of each directed road. Let d_i = external inflow_i - external outflow_i. Then Bx=d. Partition measured K and unknown U: A=B_U, b=d-B_K x_K; solve A x_U=b. Keep row/column identity. Reject self-loops in v1; parallel roads may be allowed if distinct IDs.
+FLUX answers a steady-state question. Given a directed network, known boundary inflows and outflows, and available readings, which road flows follow from conservation? All flows use vehicles per hour. Roads are oriented in the direction of positive flow.
 
-## Validation and tolerance
-- Before solving, reject:
-  - non-finite numbers (NaN, ±Infinity) anywhere;
-  - negative measurements, boundary flows or capacities;
-  - missing endpoints, self-loops and duplicate IDs.
-- An invalid network is not solved (`valid: false`, `algebraicStatus: null`), and no road values are returned.
-- **Tolerance:** `tol = 1e-9 × max(1, |boundary flows|, |measurements|, |b|)`.
-  - Consistent means `|residual| ≤ tol`.
-  - Bound checks use `v < −tol` and `v > capacity + tol`.
-  - Values within tol of 0 display as 0.
-  - Never compare floats for exact equality, and report the tolerance used.
+![Pipeline from validated network and readings to junction equations, row reduction, road determinacy, physical checks, and verification.](assets/diagrams/computation.svg)
 
-## Solve
-Use partial pivoting and reduced row echelon form, configurable tolerance with scale awareness; track row operations. rank(A) < rank([A|b]) implies inconsistent; rank(A)=n unknowns implies unique if consistent; otherwise infinite. Zero unknowns is a validation case: all equations must hold. Return particular solution p and null-space basis N for consistent systems: x=p+Nt. A road is individually inferred iff its row of N is zero within numerical tolerance. Do not report p for unresolved roads. Check residuals against input equations; preserve full precision until display. Handle empty graph explicitly.
+## 1. Generate the equations
 
-## Algebraic determinacy vs physical feasibility
-These are two independent results and must never be merged.
-- **Determinacy:** per road `measured | inferred | unresolved`; per system `unique | infinite | inconsistent`.
-- **Feasibility:** `feasible | violated | not-established | not-applicable`.
-  - `feasible`: unique and within bounds.
-  - `violated`: some violation was proven.
-  - `not-established`: infinite, and no exact violation was found.
-  - `not-applicable`: inconsistent.
-- A uniquely inferred negative flow is still `unique`. Its value is reported and flagged as violated, never hidden.
-- **Non-negativity can force algebraically unresolved roads.** If an invariant sum of non-negative unresolved roads (constant over the null space) equals 0, each of those roads is 0. If it is below 0, no feasible solution exists (`violated`). Such roads stay algebraically `unresolved` and their forced value is reported separately.
-- Only these exact invariant-sum checks are used. Subtler bound implications are `not-established` unless a tested LP solver is added (see Ranges).
-- Case-by-case UI handling and copy: `docs/handoff/DECISIONS.md` §D3.
+Define the directed incidence matrix `B` with one row per junction and one column per road. A road contributes `+1` at its source and `−1` at its target. The boundary vector `d` is external inflow minus external outflow, so conservation is `Bx = d`.
 
-## Physical constraints
-Measured and uniquely inferred negative or over-capacity flows indicate violations. An infinite equality solution with unresolved variables is not necessarily physically feasible. Unless a verified constrained solver is implemented, report feasibility not established when needed. Do not label capacity as a measured volume or claim capacity threshold predicts queues.
+Partition the roads into known values `x_K` and unknown flows `x_U`. Substituting the known values yields `A x_U = b`, with `A = B_U` and `b = d − B_K x_K`. Stable IDs preserve row and column identity. A disabled or missing reading contributes no known value. A recorded zero is a known value.
 
-## Observability
-For consistent equality systems, nullity n-r is the number of independent additional scalar measurements needed for full algebraic determination. Measuring suitable free-variable roads gives one valid minimal-cardinality set under exact known boundary conditions and no inequality-based inference. Rank gain can be recomputed after adding each candidate measurement row. More sophisticated costs, reliability or sensor-placement optimization are outside the core. Coverage = count(measured or individually inferred)/road count; empty network has no coverage metric. Inconsistent systems must not show reliable inferred coverage. For single-sensor resilience, remove each known road measurement in turn and recompute observability. Do not assume all sensors equally useful. Synthetic truth values are separate from active measurements and unavailable to solver until explicitly supplied.
+Inputs must be finite and structurally valid. Negative readings, boundary flows, or capacities, duplicate IDs, self-loops, and missing endpoints are rejected before solving. Parallel roads can be represented by distinct IDs. Conflicting valid measurements are handled as evidence of inconsistency.
 
-## Ranges and optional optimization
-Only if a licensed, tested LP solver is integrated: minimize/maximize each unresolved road under Ax=b, 0<=x<=c, keeping known readings fixed; distinguish infeasible and unbounded. No independent interval assumptions. Optional min-max utilization objective uses x_i<=z c_i, nonnegative flows, conservation and capacities. Never present a proposed assignment as a prediction.
+## 2. Classify the equality system
 
-## Reference fixtures
-`fixtures/reference-networks.json` includes exact expected outcomes and stays unchanged. `fixtures/landing-page.json` holds the landing networks (approved prototype IDs, explicit entity map) and `fixtures/engine-edge-cases.json` holds the forced-zero, negative-remainder, capacity, tolerance and invalid-input cases. Their expectations were generated by an independent reference solver that reproduces every reference case. Verify additional randomized small matrices against independent SymPy or other reference implementation. Tests should include zero, fractional flow, redundant rows, multiple components, stale state and invalid inputs.
+The engine applies partial-pivot reduced row echelon form (RREF) and tracks its row operations. Rank captures how many independent directions the equations constrain. With `n` unknown roads:
+
+| Result | Rank condition | Interpretation |
+| --- | --- | --- |
+| Unique | `rank(A) = rank([A\|b]) = n` | Every unknown is determined. |
+| Multiple | `rank(A) = rank([A\|b]) < n` | The solution family has free directions. |
+| Inconsistent | `rank(A) < rank([A\|b])` | A contradictory equation remains after elimination. A conflicting measurement can also make the full stacked system inconsistent. |
+
+The unknown-road rank applies to the partitioned system. The full-system rank applies to the junction equations stacked with measurement equations. The engine checks original residuals, dependent rows, and measurement conflicts against the flow tolerance. With no unknowns, this becomes a consistency check on the supplied values. Studio handles an empty network separately.
+
+The default flow tolerance is `1e-9 × max(1, |boundary flows|, |readings|, |b|)`, where the maximum is over magnitudes. The solver uses a separate coefficient tolerance for pivot and null-space calculations. A residual within flow tolerance passes. Non-negativity and capacity comparisons use the same flow tolerance, and values near zero are displayed as zero.
+
+## 3. Read each road and check physical bounds
+
+For a consistent equality system, write the family as `x_U = p + Nt`. Here `p` is a particular assignment, the columns of `N` span the null space, and `t` varies over the free coordinates. An unknown road is individually determined when every null-space direction is zero in that road's coordinate. Otherwise, the road stays unresolved. Invariant sums can still describe what is known.
+
+Physical feasibility is a separate result:
+
+- A unique solution within the implemented bounds is **feasible**. A determined negative or over-capacity flow is a **violation**, with the computed value retained as evidence.
+- All-positive invariant sums, including certificates found from directed cuts, can prove a violation if the total is negative or force the participating unresolved roads to zero when the total is zero. A forced zero is reported separately from algebraic determination.
+- For an underdetermined system without a proved violation, general feasibility is **not established**. For an inconsistent equality system, feasibility is **not applicable**.
+
+General capacity-constrained feasibility and feasible ranges require additional methods. See the [roadmap](ROADMAP.md).
+
+## 4. Verify the original junctions
+
+The Studio verification view reconstructs each original junction balance using its incoming, outgoing, and boundary terms. It checks the residual against tolerance without relying on an eliminated row as proof. For a multiple-solution system, it can check the labelled representative obtained by setting free coordinates to zero. This assignment is for verification. The unresolved roads still have no point estimate in the network. For inconsistent inputs the panel shows contradiction evidence.
+
+## Worked example
+
+In the Bengaluru teaching case, the boundary input is 900 vehicles/hour. The synthetic north and central readings are 260 and 340.
+
+```text
+900 = 260 + 340 + s
+s   = 300 vehicles/hour
+```
+
+The synthetic example has six directed roads, two in each corridor. With both readings, all six road values are determined. Switch off the central sensor and the two north road values stay fixed at 260. The remaining four roads are unresolved, although the central and south corridor flows still sum to 640. The [scenario definitions](../src/features/studio/model/scenarios.ts) and [Studio tests](../tests/unit/studio-model.test.ts) record these results.
+
+## Discover and Blackout
+
+For a consistent equality system, nullity `n − rank(A)` counts the independent additional scalar measurements needed for full algebraic determination. Discover compares candidate roads by rank gain and the roads each reading could make determinate. It recommends a location. The user supplies the reading.
+
+Blackout compares current determinacy with the same network evaluated with all stored sensors enabled. It reports which roads lost their values. Coverage counts measured and individually inferred roads in a consistent network.
+
+[Core implementation](../src/core) · [Reference fixtures](../fixtures/reference-networks.json) · [Edge cases](../fixtures/engine-edge-cases.json) · [Testing](TESTING.md)
