@@ -6,7 +6,7 @@ Updated at the 2026-12-03 handoff closeout. The approved landing page (`docs/des
 - **Brand:** the **Horizon** symbol (round head rising above a coral surface line) and the custom uppercase monoline **FLUX** wordmark.
   - Files: `docs/design/landing-v1-approved/assets/brand/`.
   - Geometry and lockup rules: `docs/handoff/DESIGN_SYSTEM.md §3`.
-- The earlier cat mark and rounded Aura-style lettering are superseded. The existing cat remains only as a temporary storytelling mascot until the 3D mascot phase.
+- The shipped rooftop cat is a static storytelling mascot. The Horizon symbol and uppercase wordmark identify the product.
 - Private references (`docs/references/`, the design export's `uploads/`) are art direction only and never production assets.
 
 ## Tokens and typography (approved)
@@ -27,11 +27,13 @@ Full specification: `docs/handoff/DESIGN_SYSTEM.md`.
 - *Superseded proposal, kept for history:* obsidian `#101111`, graphite `#1C1E1D`, blue measured `#739DC8`, Inter.
 
 ## Studio workspace composition
-Studio has no approved visual design yet. It is built from the approved tokens and components and goes to owner review at its first screenshot (DECISIONS D4).
+Studio follows the approved [Studio design archive](design/studio-v2-approved) and its [implementation closeout](handoff/PHASE_04C_CLOSEOUT_REPORT.md).
 - **Layout:** full-bleed spatial city or network canvas, compact top navigation, a left summary rail (only meaningful metrics), a contextual inspector floating over or alongside the canvas, and a restrained footer with dataset and solver state.
 - **Look:** map-like dark terrain, soft white routes, crisp labels. Keep controls readable; never use tiny low-contrast text to mimic a screenshot.
 
-## X-Ray (Studio)
+## Original X-Ray proposal
+
+The early X-Ray concept informed the analytical views. Shipped Studio uses Model, Solve, Discover, and Blackout, with a separate verification panel.
 - Fanned translucent analytical sheets (City / Network / Sensors / Equations / Results) built with CSS perspective and Motion, real DOM text and keyboard-selectable controls.
 - The selected sheet opens the matching functional panel, and selection persists.
 - Provide a plain accessible tab fallback, and limit blur and refraction.

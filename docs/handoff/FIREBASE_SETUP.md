@@ -71,7 +71,7 @@ Personal data is limited to the display name, email, avatar URL and preferences.
 - **Never shown:** "online users" or any statistic not backed by a database query.
 
 ## 5. Local development and tests with emulators
-Java 11+ is needed for the Firestore emulator.
+Use JDK 21, the version used by CI. See [Getting started](../GETTING_STARTED.md) and [Testing](../TESTING.md) for the verified local setup.
 ```sh
 npm run emulators                                    # Auth :9099, Firestore :8080 (demo project, no credentials)
 VITE_FIREBASE_EMULATORS=true npm run dev              # app against the emulators

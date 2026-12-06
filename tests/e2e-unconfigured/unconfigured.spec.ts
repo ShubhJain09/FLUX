@@ -23,3 +23,18 @@ test('the public homepage never loads the Firebase SDK', async ({ page }) => {
   await page.waitForTimeout(1500);
   expect(firebaseRequests).toEqual([]);
 });
+
+test('the media-free build shows the bundled still without playback controls', async ({ page }) => {
+  const manifestResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/media/hero/still.json');
+  await page.goto('/');
+  const manifest = await manifestResponse;
+  expect(manifest.ok()).toBe(true);
+  expect(await manifest.json()).toEqual({ version: 1, scenes: [] });
+  await expect(page.getByRole('heading', { level: 1, name: 'See the unseen flow.' })).toBeVisible();
+  await expect(page.locator('[data-component="Hero"]')).toHaveAttribute('data-media-mode', 'still');
+  await expect(page.locator('[data-layer="HeroMedia"] [data-role="active"]')).toHaveCSS('--scene-poster', /flux-night-city-still.*\.webp/);
+  await expect(page.locator('[data-layer="MascotStage"]')).toHaveAttribute('data-mode', 'still');
+  await expect(page.locator('[data-layer="HeroMedia"] video')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /background video/ })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Hero scenes' })).toHaveCount(0);
+});

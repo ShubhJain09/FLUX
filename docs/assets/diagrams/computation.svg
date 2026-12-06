@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 455" width="960" height="455" role="img" aria-labelledby="title description">
+<title id="title">FLUX computation pipeline</title>
+<desc id="description">Validate inputs, generate junction equations, reduce them by RREF, classify the equality system and road values, check physical bounds, then substitute into the original equations to verify residuals.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#B8B2AA" stroke-width="1.6"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#86FF9A" stroke-width="1.6"/></marker><marker id="amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#FFC857" stroke-width="1.6"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="454" fill="#0B0B0D" stroke="#3B393C" rx="10"/>
+<rect x="34" y="34" width="26" height="4" fill="#FF7A64" stroke="none" rx="2"/>
+<text x="34" y="76" fill="#F4F0EB" font-size="33" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">From readings to evidence</text>
+<text x="925" y="74" fill="#B8B2AA" font-size="15" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="end">COMPUTATION PIPELINE</text>
+<rect x="34" y="111" width="265" height="114" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="52" y="145" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Validate the network</text>
+<text x="52" y="174" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Directed roads and junctions</text>
+<text x="52" y="199" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Boundary flows and readings</text>
+<rect x="348" y="111" width="264" height="114" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="366" y="145" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Write conservation</text>
+<text x="366" y="174" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">One equation per junction</text>
+<text x="366" y="199" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Substitute known flows</text>
+<rect x="661" y="111" width="265" height="114" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="679" y="145" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Reduce the matrix</text>
+<text x="679" y="174" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Partial-pivot RREF</text>
+<text x="679" y="199" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Rank and null space</text>
+<path d="M299 168 H336" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M612 168 H649" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M793 226 V269" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="661" y="280" width="265" height="114" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="679" y="314" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Classify the result</text>
+<text x="679" y="343" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Unique, multiple, inconsistent</text>
+<text x="679" y="368" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Per-road determinacy</text>
+<rect x="348" y="280" width="264" height="114" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="366" y="314" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Check feasibility</text>
+<text x="366" y="343" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Sign and capacity checks</text>
+<text x="366" y="368" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Separate physical evidence</text>
+<rect x="34" y="280" width="265" height="114" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="52" y="314" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Verify by substitution</text>
+<text x="52" y="343" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Original junction balances</text>
+<text x="52" y="368" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Residuals against tolerance</text>
+<path d="M661 338 H624" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M348 338 H311" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="34" y="428" fill="#B8B2AA" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">Inputs stay separate from computed values.</text>
+</svg>

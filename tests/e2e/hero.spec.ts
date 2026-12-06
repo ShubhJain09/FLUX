@@ -1,23 +1,26 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
+import licensedManifest from '../../public/media/hero/scenes.json' with { type: 'json' };
 
 const FIXTURES = path.resolve('tests/fixtures/media/hero');
+const MANIFEST_URL = /\/media\/hero\/(?:scenes|still)\.json$/;
 /** Share of the phone still's height taken by the character and coping (measured from the render's alpha: 14.9 %). */
 const CHARACTER_SHARE = 0.15;
 
-/** Serve the synthetic test clips at the production manifest URL. */
+/** Serve the synthetic clips regardless of which local manifest the build selected. */
 async function useFixtureMedia(page: Page, manifest = 'scenes.json') {
   await page.route('**/media/hero/*', route => {
-    const name = new URL(route.request().url()).pathname.split('/').pop()!;
-    if (name === 'scenes.json') return route.fulfill({ path: path.join(FIXTURES, manifest), contentType: 'application/json' });
+    const pathname = new URL(route.request().url()).pathname;
+    if (MANIFEST_URL.test(pathname)) return route.fulfill({ path: path.join(FIXTURES, manifest), contentType: 'application/json' });
+    const name = path.basename(pathname);
     if (name.startsWith('missing')) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ path: path.join(FIXTURES, name) });
   });
 }
 
-/** The production manifest is filled locally once footage is installed; still-mode tests use an empty one. */
+/** Exercise still mode even in a checkout with footage installed. */
 async function useEmptyManifest(page: Page) {
-  await page.route('**/media/hero/scenes.json', route => route.fulfill({ json: { version: 1, scenes: [] } }));
+  await page.route(MANIFEST_URL, route => route.fulfill({ json: { version: 1, scenes: [] } }));
 }
 
 function collectErrors(page: Page) {
@@ -192,18 +195,29 @@ test.describe('hero with footage', () => {
 
 test.describe('installed licensed footage', () => {
   test('plays the verified scenes with position numbering, credits and a matching character look', async ({ page, request }, info) => {
-    const manifest = await (await request.get('/media/hero/scenes.json')).json().catch(() => ({ scenes: [] }));
-    test.skip(!manifest.scenes?.length, 'No licensed footage installed in this checkout (public/media/hero is git-ignored)');
     test.skip(info.project.name === 'reduced-motion', 'Reduced motion starts paused');
+    test.skip(process.env.FLUX_TEST_LICENSED_MEDIA !== '1', 'Optional local check. Set FLUX_TEST_LICENSED_MEDIA=1 after installing the licensed media.');
+    const manifestResponse = await request.get('/media/hero/scenes.json');
+    expect(manifestResponse.ok()).toBe(true);
+    expect(await manifestResponse.json()).toEqual(licensedManifest);
+    const { scenes } = licensedManifest;
+    for (const scene of scenes) {
+      const assets = [...scene.sources, ...scene.compactSources, { src: scene.poster, type: 'image/webp' }];
+      for (const { src, type } of assets) {
+        const response = await request.head(`/media/hero/${src}`);
+        expect(response.ok(), src).toBe(true);
+        expect(response.headers()['content-type']?.split(';')[0], src).toBe(type);
+      }
+    }
     await page.goto('/');
     const buttons = page.getByRole('group', { name: 'Hero scenes' }).getByRole('button');
-    await expect(buttons).toHaveCount(manifest.scenes.length);
+    await expect(buttons).toHaveCount(scenes.length);
     await expect(buttons.first()).toHaveAccessibleName(/^01 /);
-    for (const scene of manifest.scenes) expect(scene.credit.author && scene.credit.licence && scene.credit.url).toBeTruthy();
+    for (const scene of scenes) expect(scene.credit.author && scene.credit.licence && scene.credit.url).toBeTruthy();
     await expect.poll(() => page.locator('[data-role="active"] video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.3);
     await buttons.nth(1).click();
-    await expect(page.locator('[data-role="active"]')).toHaveAttribute('data-scene', manifest.scenes[1].id);
-    await expect(page.locator('[data-layer="MascotStage"] img:not([data-hidden])')).toHaveAttribute('data-look', manifest.scenes[1].id);
+    await expect(page.locator('[data-role="active"]')).toHaveAttribute('data-scene', scenes[1].id);
+    await expect(page.locator('[data-layer="MascotStage"] img:not([data-hidden])')).toHaveAttribute('data-look', scenes[1].id);
     await page.waitForTimeout(1500);
     await expect(page.locator('[data-layer="HeroMedia"] video')).toHaveCount(1);
     await page.screenshot({ path: info.outputPath('hero-licensed-footage.png') });

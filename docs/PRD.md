@@ -1,4 +1,9 @@
 # FLUX — PRD v0.1 (proposed for implementation)
+
+This document preserves the original PS-08 requirements and early scope proposals. The original problem requires junction equations, classification of unknown-flow solutions, and verification by substitution. For the shipped Studio modes, geographic renderer, mandatory sign-in, and cloud workspaces, see [Architecture](ARCHITECTURE.md). The [roadmap](ROADMAP.md) lists current proposals. The release and design reports in [handoff](handoff) record how the product evolved.
+
+## Original planning record
+
 ## Objective
 Build an interactive browser-based traffic reconstruction and sensor observability prototype for PS-08 within a 12-hour individual hackathon. Model junction conservation equations, solve unknown flows, explain underdetermination and recommend additional independent measurements. The distinctive experience combines a dark spatial workspace, synchronized mathematical inspection and a sensor-blackout demonstration.
 

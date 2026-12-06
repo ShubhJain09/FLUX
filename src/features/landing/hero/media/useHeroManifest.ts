@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { parseHeroManifest, type HeroManifest } from './heroManifest';
 
 /** Where licensed footage is published. Media paths inside the manifest are relative to it. */
-export const HERO_MANIFEST_URL: string = import.meta.env.VITE_HERO_MANIFEST_URL ?? '/media/hero/scenes.json';
+export const HERO_MANIFEST_URL: string = import.meta.env.VITE_HERO_MANIFEST_URL ?? __FLUX_DEFAULT_HERO_MANIFEST_URL__;
 
 export type ManifestState = { status: 'loading' } | { status: 'resolved'; manifest: HeroManifest | null };
 

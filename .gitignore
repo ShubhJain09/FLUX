@@ -12,7 +12,7 @@ test-results/
 .vite/
 .eslintcache
 
-# Local credentials and environment files (.mcp.json is tracked: it only holds ${ENV_VAR} references)
+# Local credentials and environment files
 .env
 .env.*
 !.env.example
@@ -41,6 +41,7 @@ docs/design/*/uploads/
 # Licensed hero footage is deployed, not committed (stock licences forbid redistributing unaltered files).
 public/media/hero/*
 !public/media/hero/scenes.json
+!public/media/hero/still.json
 !public/media/hero/README.md
 
 # Phase 03F review screenshots contain stock-footage frames; kept local like the footage itself.
@@ -68,6 +69,7 @@ docs/handoff/hero-restored/*
 
 # Private agent configuration, internal prompts and tool state (kept locally, not published)
 .claude/
+.codex/
 .agents/
 CLAUDE.md
 AGENTS.md

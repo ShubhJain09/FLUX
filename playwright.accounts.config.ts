@@ -4,7 +4,7 @@ import { defineConfig } from '@playwright/test';
 // or use `npm run test:accounts`, which starts them). Uses a separate emulator-mode production build.
 export default defineConfig({
   testDir: 'tests/e2e-accounts',
-  reporter: 'list',
+  reporter: process.env.GITHUB_ACTIONS ? [['list'], ['github']] : 'list',
   workers: 1,
   use: { baseURL: 'http://127.0.0.1:4175', browserName: 'chromium', viewport: { width: 1440, height: 900 } },
   webServer: {
