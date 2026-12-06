@@ -1,7 +1,9 @@
 /// <reference types="vite/client" />
 
+declare const __FLUX_DEFAULT_HERO_MANIFEST_URL__: string;
+
 interface ImportMetaEnv {
-  /** Optional override for the hero footage manifest (defaults to /media/hero/scenes.json). */
+  /** Optional override for the default manifest selected by Vite. */
   readonly VITE_HERO_MANIFEST_URL?: string;
   /** Firebase web app configuration (public identifiers, not secrets). Auth is disabled when absent. */
   readonly VITE_FIREBASE_API_KEY?: string;

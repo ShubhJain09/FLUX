@@ -2,15 +2,18 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  reporter: 'list',
+  reporter: process.env.GITHUB_ACTIONS ? [['list'], ['github']] : 'list',
+  ...(process.env.CI ? { workers: 2 } : {}),
   use: { baseURL: 'http://127.0.0.1:4176', browserName: 'chromium' },
   // Studio requires an account, so the suite runs against an emulator-mode build (demo project, never the
-  // live one) with the Firebase Auth + Firestore emulators. Java 11+ is needed for the Firestore emulator.
+  // live one) with the Firebase Auth + Firestore emulators. CI runs them with JDK 21.
   webServer: [
     {
       command: 'npx firebase emulators:start --only auth,firestore --project demo-flux',
       url: 'http://127.0.0.1:9099',
-      reuseExistingServer: true,
+      reuseExistingServer: !process.env.CI,
+      // Let Firebase stop the detached Java process before the runner tears down the server.
+      gracefulShutdown: { signal: 'SIGINT', timeout: 10_000 },
       timeout: 120_000,
     },
     {
