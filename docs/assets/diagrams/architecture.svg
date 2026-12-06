@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 492" width="960" height="492" role="img" aria-labelledby="title description">
+<title id="title">The FLUX system</title>
+<desc id="description">Browser Studio sends a versioned graph to the TypeScript solver and reads shared results in the map and inspector. Firebase services handle identity and persistence. Firebase Hosting serves the app. OpenStreetMap and OpenFreeMap provide geometry and tiles.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#B8B2AA" stroke-width="1.6"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#86FF9A" stroke-width="1.6"/></marker><marker id="amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#FFC857" stroke-width="1.6"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="491" fill="#0B0B0D" stroke="#3B393C" rx="10"/>
+<rect x="34" y="34" width="26" height="4" fill="#FF7A64" stroke="none" rx="2"/>
+<text x="34" y="76" fill="#F4F0EB" font-size="33" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">The FLUX system</text>
+<text x="925" y="74" fill="#B8B2AA" font-size="15" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="end">SYSTEM ARCHITECTURE</text>
+<rect x="34" y="103" width="892" height="242" fill="#111114" stroke="#3B393C" rx="5"/>
+<text x="53" y="136" fill="#B8B2AA" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">BROWSER</text>
+<rect x="53" y="158" width="239" height="125" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="71" y="192" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">React Studio</text>
+<text x="71" y="221" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Directed network</text>
+<text x="71" y="246" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Readings and layout</text>
+<rect x="350" y="158" width="239" height="125" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="368" y="192" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">TypeScript engine</text>
+<text x="368" y="221" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Conservation and RREF</text>
+<text x="368" y="246" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Rank and feasibility</text>
+<rect x="647" y="158" width="260" height="125" fill="#17171B" stroke="#3B393C" rx="5"/>
+<text x="665" y="192" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Map and inspector</text>
+<text x="665" y="221" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">MapLibre GL JS and deck.gl</text>
+<text x="665" y="246" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Schematic and verification</text>
+<path d="M292 220 H339" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M589 220 H636" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="54" y="317" fill="#B8B2AA" font-size="17" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Vite · CSS Modules · Motion</text>
+<text x="906" y="317" fill="#B8B2AA" font-size="17" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="end">Shared results across views</text>
+<path d="M173 358 V379" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7" marker-end="url(#arrow)"/>
+<path d="M779 379 V358" fill="none" stroke="#B8B2AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7" marker-end="url(#arrow)"/>
+<rect x="34" y="390" width="301" height="82" fill="#111114" stroke="#3B393C" rx="5"/>
+<text x="52" y="424" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Firebase services</text>
+<text x="52" y="453" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Authentication · Firestore</text>
+<rect x="356" y="390" width="242" height="82" fill="#111114" stroke="#3B393C" rx="5"/>
+<text x="374" y="424" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Firebase Hosting</text>
+<text x="374" y="453" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Serves the browser app</text>
+<rect x="619" y="390" width="307" height="82" fill="#111114" stroke="#3B393C" rx="5"/>
+<text x="637" y="424" fill="#F4F0EB" font-size="24" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Geographic sources</text>
+<text x="637" y="453" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">OpenStreetMap · OpenFreeMap</text>
+</svg>

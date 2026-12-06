@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 449" width="960" height="449" role="img" aria-labelledby="title description">
+<title id="title">Individual-road observability</title>
+<desc id="description">Known boundary inflow and outflow are each 900 vehicles per hour. A north measurement of 260 determines both north roads. Central and south have four unresolved roads, but the two corridor flows sum to 640 vehicles per hour.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#B8B2AA" stroke-width="1.6"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#86FF9A" stroke-width="1.6"/></marker><marker id="amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#FFC857" stroke-width="1.6"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="448" fill="#0B0B0D" stroke="#3B393C" rx="10"/>
+<rect x="34" y="34" width="26" height="4" fill="#FF7A64" stroke="none" rx="2"/>
+<text x="34" y="76" fill="#F4F0EB" font-size="33" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">One known corridor. Two unresolved.</text>
+<text x="925" y="74" fill="#B8B2AA" font-size="15" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="end">SYNTHETIC EXAMPLE</text>
+<rect x="34" y="102" width="892" height="243" fill="#111114" stroke="#3B393C" rx="5"/>
+<path d="M155 225 L392 146 M414 146 L650 225" fill="none" stroke="#86FF9A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M155 225 H392 M414 225 H650" fill="none" stroke="#FFC857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<path d="M155 225 L392 306 M414 306 L650 225" fill="none" stroke="#FFC857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<circle cx="153" cy="225" r="7" fill="#111114" stroke="#F4F0EB" stroke-width="2"/>
+<circle cx="403" cy="146" r="7" fill="#111114" stroke="#86FF9A" stroke-width="2"/>
+<circle cx="403" cy="225" r="7" fill="#111114" stroke="#FFC857" stroke-width="2"/>
+<circle cx="403" cy="306" r="7" fill="#111114" stroke="#FFC857" stroke-width="2"/>
+<circle cx="653" cy="225" r="7" fill="#111114" stroke="#F4F0EB" stroke-width="2"/>
+<rect x="269" y="175" width="13" height="13" fill="#86FF9A" stroke="#111114" rx="1"/>
+<text x="74" y="217" fill="#F4F0EB" font-size="29" font-weight="600" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">900</text>
+<text x="72" y="245" fill="#B8B2AA" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">In · veh/h</text>
+<text x="681" y="217" fill="#F4F0EB" font-size="29" font-weight="600" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">900</text>
+<text x="681" y="245" fill="#B8B2AA" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">Out · veh/h</text>
+<text x="413" y="131" fill="#86FF9A" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">North · 260 veh/h</text>
+<text x="415" y="207" fill="#FFC857" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">Central · ?</text>
+<text x="415" y="325" fill="#FFC857" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">South · ?</text>
+<text x="34" y="391" fill="#F4F0EB" font-size="26" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">2 of 6 roads determined</text>
+<text x="34" y="421" fill="#B8B2AA" font-size="17" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">One measured road and one inferred road</text>
+<text x="926" y="391" fill="#F4F0EB" font-size="23" font-weight="600" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="end">central + south = 640 veh/h</text>
+<text x="926" y="421" fill="#B8B2AA" font-size="17" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="end">The individual flows still vary across solutions</text>
+</svg>

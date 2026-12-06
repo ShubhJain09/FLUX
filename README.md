@@ -1,198 +1,146 @@
-<p align="center">
-  <img src="public/flux-favicon.svg" width="64" alt="FLUX Horizon symbol" />
-</p>
+# FLUX — See the unseen flow.
 
-<h1 align="center">FLUX — See the unseen flow</h1>
+**Urban traffic observability, powered by mathematics.**
 
-<p align="center">
-  An urban traffic observability platform that reconstructs unknown road flows through linear algebra,<br />
-  interactive 3D maps and mathematical verification.
-</p>
+![See the unseen flow. A graphite architectural study of a street junction with restrained directional overlays and the FLUX Horizon lockup.](docs/assets/brand/readme-hero.webp)
 
-<p align="center"><a href="https://flux-6983d.web.app"><strong>flux-6983d.web.app</strong></a></p>
+[Live application](https://flux-6983d.web.app/) · [Open Studio](https://flux-6983d.web.app/studio) · [Documentation](#documentation) · [Help Center](https://flux-6983d.web.app/help)
 
-![FLUX Studio on the Bengaluru CBD, exactly one solution](docs/handoff/phase-04c-screenshots/1-unique-solve.png)
+## Understand what the network can tell you
 
-## PS-08 — City Traffic Flow Solver
+Traffic sensors see individual roads. Even a few readings can reveal flows elsewhere when the network and its boundary flows are known. FLUX writes a conservation equation at every junction, solves the resulting system, and shows which road values follow from the evidence. When several distributions fit, it exposes the uncertainty and helps identify where another measurement could resolve it.
 
-The problem statement asks for a program that:
-1. turns the traffic conservation rule at every junction into equations;
-2. solves for the unknown road flows;
-3. clearly distinguishes **exactly one**, **no** and **multiple** solutions;
-4. verifies results by substituting them back into the original equations.
+FLUX grew out of **PS-08 City Traffic Flow Solver**, which called for equation generation, classification of solutions, and verification by substitution. Studio puts that method in an editable city workspace.
 
-FLUX does all four inside **Studio**, a spatial workspace built on a real city map. You load or build a directed road network, enter the few flows you know, and FLUX:
-- writes the conservation equations;
-- solves them exactly;
-- shows which roads are **measured**, which are **calculated**, and which stay **unresolved**.
+## Inside FLUX Studio
 
-It never guesses an unresolved value. Instead it shows the relation that does hold, for example `c1 + s1 = 640`.
+![FLUX Studio on the Bengaluru CBD map. The Solve panel identifies one solution and the observability ledger shows six determined roads.](docs/assets/screenshots/studio-solve.webp)
 
-## What is real and what is synthetic
-| Real | Synthetic or user-entered |
-|---|---|
-| Street geometry, one-way directions and junction topology from **OpenStreetMap** (Bengaluru, MG Road CBD) | **Every traffic reading.** OpenStreetMap has no traffic counts. Demonstration readings are labelled synthetic; users enter their own |
-| Building footprints, with heights from OSM tags where present (otherwise estimated; massing is illustrative) | The **Harbourside** teaching network (fictional; schematic only) |
-| The mathematics: every number on screen comes from the solver | Traffic animation (illustrative, never tracked vehicles) |
+*Bengaluru CBD in Solve. Street geometry is real. The demonstration readings are synthetic. Studio requires a FLUX account.*
 
-## Product overview
-- **Studio modes**
-  - **Model:** edit junctions, directed roads, boundary inflows and outflows, and readings, on the 3D map or the schematic.
-  - **Solve:** classification, the generated equations, and per-road derivations (`s1 = 900 − n1 − c1 = 300`).
-  - **Discover:** where to place the next sensor, and how many readings would resolve every road. Recommendations are locations, never values.
-  - **Blackout:** switch sensors off and see which roads lose their value.
-- **Verification by substitution.**
-  - Every original junction equation is shown with the computed values substituted, along with in and out totals, the residual, and a pass/fail against `tol = 1e-9 × max(1, |boundary|, |readings|, |b|)`.
-  - Progressive disclosure shows the coefficient matrix, the row-reduced echelon form, the rank and the free variables.
-- **3D geography.** MapLibre GL and deck.gl over OpenFreeMap tiles provide:
-  - extruded OSM buildings and analytical road ribbons styled by status;
-  - selection grids, sensor posts and direction particles;
-  - adaptive quality tiers.
+[View substitution evidence](docs/assets/screenshots/studio-verification.webp) · [See the public landing page](docs/assets/screenshots/public-landing.webp)
 
-  Without hardware WebGL, or when tiles are unreachable, Studio falls back to the schematic with identical mathematics.
-- **Accounts** (required for Studio):
-  - Google or email sign-in through Firebase Authentication. The destination is preserved through sign-in and sign-up.
-  - A personal workspace in Cloud Firestore, where saves are revision-checked so nothing is silently overwritten.
-  - **FLUX Control**, an administrator console that reads real Firestore counts and manages application-level suspension.
-- **Public homepage:** a cinematic hero across four cities and interactive explanations of the method.
-- **Help and legal pages** (public):
-  - [Help Center](https://flux-6983d.web.app/help): searchable articles and FAQs.
-  - [Contact & Support](https://flux-6983d.web.app/contact): topic-specific email links and GitHub Issues for non-sensitive reports.
-  - [Privacy Policy](https://flux-6983d.web.app/privacy) and [Terms & Conditions](https://flux-6983d.web.app/terms).
+### Four modes, one network
 
-| | |
-|---|---|
-| ![Multiple solutions](docs/handoff/phase-04c-screenshots/3-multiple-selected.png) | ![Physically infeasible](docs/handoff/phase-04c-screenshots/5-infeasible-selected.png) |
-| ![Verification by substitution](docs/handoff/phase-04c-screenshots/2-unique-verify.png) | ![No solution: contradiction evidence](docs/handoff/phase-04c-screenshots/4-no-solution-verify.png) |
+| Mode | What you can do |
+| --- | --- |
+| **Model** | Build and edit a directed network. Set junction boundaries, road capacities, and sensor readings. |
+| **Solve** | Calculate determined flows, inspect equations and derivations, and verify results against the original junctions. |
+| **Discover** | Compare additional measurement locations by the roads they could resolve. Supply a reading in Model to recalculate. |
+| **Blackout** | Disable active readings and see which roads lose their determined values. Restore the original readings to compare. |
 
-## Mathematical method
-- **Unknowns:** one per directed road, positive along its direction.
-- **Equations:** at every junction *j*,
+![Discover points to an unresolved corridor where an additional reading could restore determinacy. Blackout shows how removing a reading changes the same network from six determined roads to two.](docs/assets/diagrams/discover-blackout.svg)
 
-  Σ out-flows − Σ in-flows = external inflow − external outflow.
+## The mathematics behind a result
 
-  Each active reading fixes its road.
-- **Solving:** the unknown-road subsystem `A x = b` is reduced by partial-pivot RREF. The engine (`src/core`) is framework-free TypeScript.
-- **Classification:**
-  - **No solution:** rank(A) < rank([A | b]). FLUX shows contradiction evidence, such as total inflow ≠ total outflow or an eliminated row `0 = k`, and never shows values.
-  - **Exactly one:** rank(A) = rank([A | b]) = n.
-  - **Multiple solutions:** rank(A) = rank([A | b]) < n. Only roads whose null-space component is zero get values; the rest keep `null`. Verification uses a clearly labelled representative member, with the free roads set to 0.
-- **Physical feasibility (x ≥ 0, capacities)** is reported separately from the algebra. A unique answer that forces `s1 = −60` is shown as *Physically infeasible*: determined, but not traffic.
-- **Two ranks are displayed and labelled:**
-  - the reduced system over unknown roads, rank(A) of n;
-  - the full system of junction equations stacked with readings, over all roads.
-- **Sensor analysis** is structural:
-  - candidate readings are ranked by the roads they would determine;
-  - blackout reports the roads determined with every sensor on but not now.
+At a junction, the total entering must match the total leaving. In the synthetic three-corridor example, the boundary flow is 900 vehicles/hour. Two readings fix the north and central corridors at 260 and 340.
 
-More detail is in `docs/MATHEMATICS.md` and `docs/handoff/DECISIONS.md` (§D3).
+```text
+900 = 260 + 340 + s
+s   = 300 vehicles/hour
+```
+
+| Outcome | What it means |
+| --- | --- |
+| **Unique** | The equations fix every unknown road. Here the south corridor carries 300 vehicles/hour. |
+| **Multiple** | Several distributions fit. With the central reading removed, the north corridor is still fixed, and only the combined central and south flow of 640 vehicles/hour is known. |
+| **Inconsistent** | No assignment satisfies all the inputs. Studio shows evidence such as a boundary imbalance or a contradictory eliminated row. |
+
+![Three-corridor observability example. The north corridor stays determined at 260 vehicles per hour. The central and south corridors remain individually unknown and sum to 640.](docs/assets/diagrams/observability.svg)
+
+**Individual-road observability** asks whether a specific road has the same value in every solution. **Physical feasibility** asks whether those values obey non-negativity and any configured capacities. For example, an algebraically unique result can force a negative flow and fail the physical check.
+
+**Verification by substitution** independently puts the solution back into the original junction balances, then compares each residual with the displayed tolerance. For multiple solutions, the verification view labels the representative it checks and keeps unresolved roads unassigned in the network.
+
+[Mathematical method and worked example](docs/MATHEMATICS.md) · [Computation pipeline](docs/assets/diagrams/computation.svg)
+
+## What FLUX brings together
+
+- **Sparse readings, explicit uncertainty.** Reconstruct only the values the inputs determine, show relationships among unresolved roads, and inspect the evidence behind each result.
+- **Sensor planning and resilience.** Use rank and coverage to compare measurement locations and explore the effect of losing an active reading.
+- **Geographic and schematic editing.** Work with the same network on a real map or in the 2D schematic, with a shared selection and inspector.
+- **Authenticated workspaces.** Save projects to Cloud Firestore with revision checks. FLUX Control provides scoped administrative access and application-level suspension.
 
 ## Architecture
-| Layer | Technology |
-|---|---|
-| UI | React 19, TypeScript (strict), Vite 8, CSS modules, Motion |
-| Engine | `src/core`: pure TypeScript with no React, DOM or Firebase imports |
-| Map | MapLibre GL JS 6.20, deck.gl / luma.gl 9.4 (interleaved overlay), OpenFreeMap vector tiles |
-| Accounts | Firebase Authentication and Cloud Firestore (Spark plan), lazy-loaded; deny-by-default `firestore.rules` |
-| Hosting | Firebase Hosting (`firebase.json`: SPA rewrites, cache headers) |
-| Tests | Vitest, Firestore rules tests on the emulator, Playwright (4 viewports) |
 
-Where things live:
-- `src/core`: solver, observability and feasibility.
-- `src/features/studio`: Studio, split into `model/` (document, editor, scenarios, verification, derivation) and `state/`, `map/`, `schematic/`, `panel/`, `shell/`, `verify/`.
-- `src/features/account`: sign-in, workspace and FLUX Control.
-- `src/features/landing`: the homepage.
-- `fixtures/geo/bengaluru-cbd.json`: the curated OSM network, built by `scripts/build-bengaluru-network.py`.
+![System architecture. The React Studio derives results from an independent TypeScript engine, renders them on a map or schematic, and stores workspace documents separately through Firebase.](docs/assets/diagrams/architecture.svg)
 
-## Install and run
-Requires Node 22.13+, 24 or 26+.
+React and TypeScript power the interface, with Vite, CSS Modules, and Motion. The independent TypeScript engine builds and solves the traffic equations in the browser. MapLibre GL JS and deck.gl render the geographic view using OpenStreetMap data and OpenFreeMap tiles. Studio also provides a schematic for the same network.
+
+Firebase Authentication gates Studio. Cloud Firestore persists workspace documents and account metadata. Firebase Hosting serves the application. The solver and verification work on the network document independently of cloud persistence.
+
+[Architecture and data flow](docs/ARCHITECTURE.md)
+
+## Quickstart
+
+Use **Node 24 LTS** and the bundled npm. See the setup guide for the full supported Node range.
+
+[Getting started](docs/GETTING_STARTED.md)
 
 ```sh
 npm ci
-npm run dev        # homepage at http://localhost:5173
+npm run dev
 ```
 
-**Studio requires sign-in.** Choose one of:
-- **Your own Firebase project:**
-  - Copy `.env.example` to `.env.local` and fill in the four `VITE_FIREBASE_*` web-config values.
-  - Enable Email/Password and Google in Firebase Authentication.
-  - Deploy `firestore.rules`.
-  - Step-by-step instructions are in `docs/handoff/FIREBASE_SETUP.md`.
-- **Local emulators (no credentials):**
-  - Run `npm run emulators` (needs Java 11+), then start Vite with `VITE_FIREBASE_EMULATORS=true npm run dev`.
-  - Emulator mode always uses the `demo-flux` project and never contacts a real one.
+Open the local URL printed by Vite. The homepage, Help, Contact, Privacy, and Terms work without Firebase configuration. A clean checkout displays the bundled hero still.
 
-Without either, the homepage works and Studio states that sign-in is unavailable.
+[Install optional licensed footage](public/media/hero/README.md)
 
-**Hero footage.**
-- The licensed clips are not in the repository.
-- Place these files in `public/media/hero/`:
-  - `{tokyo,singapore,expressway,mumbai}-1080.{webm,mp4}`
-  - `*-720.mp4`
-  - `*-poster.webp`
-- Sources and credits are in `public/media/hero/scenes.json`; processing is in `scripts/process-hero-footage.sh`.
-- Without the clips, the hero shows still posters.
+For Studio, put **JDK 21** on your path and start the emulators. Run the second command in another terminal.
 
-## Tests
 ```sh
-npm run typecheck && npm run lint
-npm test                 # engine, Studio model and Harbourside acceptance
-npm run test:rules       # Firestore security rules on the emulator
-npm run test:accounts    # sign-up, reset, protected routes, workspace persistence, admin role (emulators)
-npm run test:browser     # full UI suite (emulators) and an unconfigured-deployment suite
-npm run build
+npm run emulators
+VITE_FIREBASE_EMULATORS=true \
+  npm run dev
 ```
 
-Results of the final release run:
+The Auth and Firestore emulators use the isolated `demo-flux` project. Create a local test account to open Studio.
 
-| Suite | Result |
-|---|---|
-| Unit tests | 133 / 133 |
-| Firestore rules | 14 / 14 |
-| Account flows | 5 / 5 |
-| Unconfigured deployment | 3 / 3 |
-| Browser suite | 199 passed, 0 failed (33 skips by design on some viewports), including the Help, Contact, Privacy and Terms pages |
-| Typecheck, lint, production build | clean |
+[Configure a separate Firebase project](docs/handoff/FIREBASE_SETUP.md)
 
-**Manual production checks on the live site** (owner's Google account), all passed:
-- Open Studio redirects to sign-in.
-- Google sign-in returns to Studio.
-- Saving a network to My Workspace works.
-- FLUX Control is available to the administrator.
-- Signing out locks Studio again.
+## Engineering quality
 
-## Deployment
-```sh
-npm run build
-npx firebase deploy --only hosting --project <your-project>
-```
+**352 default automated passes, plus 3 optional passes.** These are the verified Phase 11B local results. GitHub Actions reports hosted checks separately.
 
-`firebase.json` serves `dist/` with rewrites for every app route. Netlify and Vercel equivalents are provided in `public/_redirects` and `vercel.json`.
+| Check | Local result |
+| --- | ---: |
+| Unit tests | 133 passed |
+| Firestore security rules | 14 passed |
+| Account flows | 5 passed |
+| Default browser regression | 196 passed, 36 skipped |
+| Unconfigured deployment | 4 passed |
+| Optional licensed footage | 3 passed separately |
 
-## Support
-- Email: [workspaceshubhjain@gmail.com](mailto:workspaceshubhjain@gmail.com) for questions, privacy and account-data requests, and private security reports.
-- [GitHub Issues](https://github.com/ShubhJain09/FLUX/issues) for non-sensitive bugs and suggestions. Never post credentials, private account data or vulnerabilities there.
-- FLUX is an independent, non-commercial educational project maintained by its developer. No source-code licence is granted at this time; third-party licences are listed in `public/licenses/`.
+Type checking, ESLint, and the production build also passed. The browser suite covers desktop, mobile, and reduced-motion configurations.
 
-## Data provenance and third-party attribution
-- **Map data:** © OpenStreetMap contributors (ODbL). Tiles come from OpenFreeMap / OpenMapTiles and are attributed on the map.
-- **Hero footage:** Pexels License, credited per clip in `public/media/hero/scenes.json`. The clips are not redistributed in this repository.
-- **Libraries:** React (MIT), MapLibre GL JS (BSD-3-Clause), deck.gl and luma.gl (MIT), Firebase JS SDK (Apache-2.0), all with licence texts in `public/licenses/`.
-- **Fonts:** Funnel Display, Funnel Sans and IBM Plex Mono (SIL OFL 1.1).
-- Licence texts are in `public/licenses/`.
-- **Brand:** the Horizon symbol and FLUX wordmark are the project's own brand assets.
-
-## Known limitations
-- **No feasible ranges:** ranges for unresolved roads under x ≥ 0 are not computed (no LP solver). Studio shows exact relations only.
-- **Hardware WebGL:** the 3D map needs it; other environments use the schematic.
-- **Hosting quota:** Firebase Spark allows 360 MB of transfer per day. A desktop homepage visit streams about 23 MB of 1080p video, so heavy traffic can exhaust the daily quota.
-- **Email delivery:** delivery of verification and password-reset emails to a real inbox has not been confirmed.
-- **Legal review:** the Privacy Policy and Terms have not been reviewed by a lawyer. Account deletion is handled manually on request.
-- **Admin scope:** FLUX Control manages application-level access. Firebase Auth accounts are disabled or deleted in the Firebase Console.
-- **No mobile Studio layout:** below 900 px the Studio panels stack.
+[Test commands and coverage](docs/TESTING.md) · [CI workflow](.github/workflows/ci.yml)
 
 ## Documentation
-- `docs/handoff/DECISIONS.md`: engineering decisions.
-- `docs/MATHEMATICS.md`, `docs/ARCHITECTURE.md`, `docs/PRD.md`.
-- Release and phase reports in `docs/handoff/`, including `PHASE_08_RELEASE_REPORT.md`, `PHASE_06_ACCOUNTS_REPORT.md` and `FIREBASE_SETUP.md`.
-- Reports reference additional screenshot evidence that is kept locally rather than in the repository.
+
+| Build and understand | Maintain and contribute |
+| --- | --- |
+| [Getting started](docs/GETTING_STARTED.md) | [Roadmap](docs/ROADMAP.md) |
+| [Architecture](docs/ARCHITECTURE.md) | [Changelog](CHANGELOG.md) |
+| [Mathematics](docs/MATHEMATICS.md) | [Security](SECURITY.md) |
+| [Testing](docs/TESTING.md) | [Support](SUPPORT.md) |
+| [Firebase setup](docs/handoff/FIREBASE_SETUP.md) | [Contributing](CONTRIBUTING.md) |
+| [Product requirements and history](docs/PRD.md) | [Third-party notices](THIRD_PARTY_NOTICES.md) |
+
+## Data and limitations
+
+- **Geography and traffic.** Bengaluru roads and junction geometry come from OpenStreetMap. Building footprints follow the map data, with estimated heights where source tags are missing. Demonstration readings are synthetic, custom readings are user-entered, and map particles illustrate direction and flow. Harbourside is a fictional teaching network.
+- **Mathematical scope.** The model assumes steady-state flow and known boundary inputs. It does not estimate queues or travel times, handle noisy observations statistically, or compute general capacity-constrained feasibility and feasible ranges.
+- **Rendering and access.** The geographic view depends on hardware WebGL and tile availability. Studio falls back to the schematic and stacks its panels on narrow screens. Keyboard and reduced-motion checks cover selected flows. A comprehensive assistive-technology audit is still pending.
+- **Hosting and accounts.** The hosted site uses Firebase Hosting’s Spark plan, where media-heavy visits count against transfer quotas. Real-inbox delivery of verification and password-reset emails remains unverified. Account deletion is handled manually.
+
+## Support and licensing
+
+[Help Center](https://flux-6983d.web.app/help) · [Contact](https://flux-6983d.web.app/contact) · [Privacy](https://flux-6983d.web.app/privacy) · [Terms](https://flux-6983d.web.app/terms)
+
+Use the support mailbox for account help or private requests. For security disclosures, follow the reporting policy.
+
+[workspaceshubhjain@gmail.com](mailto:workspaceshubhjain@gmail.com) · [Private security reporting](SECURITY.md)
+
+FLUX is an independent educational project. Its source is publicly viewable and no project source-code licence is granted. The third-party notices record the applicable library, font, map data, and footage terms.
+
+[Third-party notices](THIRD_PARTY_NOTICES.md) · [Graphics and screenshot provenance](docs/assets/README.md)

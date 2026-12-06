@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445" role="img" aria-labelledby="title description">
+<title id="title">Discover and Blackout on the same network</title>
+<desc id="description">Discover identifies an unresolved corridor where one consistent independent reading increases the number of determined roads from two to six. Blackout disables the central reading, leaving two of six determined.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#B8B2AA" stroke-width="1.6"/></marker><marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#86FF9A" stroke-width="1.6"/></marker><marker id="amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#FFC857" stroke-width="1.6"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="444" fill="#0B0B0D" stroke="#3B393C" rx="10"/>
+<rect x="34" y="34" width="26" height="4" fill="#FF7A64" stroke="none" rx="2"/>
+<text x="34" y="76" fill="#F4F0EB" font-size="33" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Add evidence. Test its loss.</text>
+<text x="925" y="74" fill="#B8B2AA" font-size="15" font-weight="400" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="end">SYNTHETIC EXAMPLE</text>
+<rect x="34" y="103" width="433" height="310" fill="#111114" stroke="#3B393C" rx="5"/>
+<text x="57" y="145" fill="#F4F0EB" font-size="32" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Discover</text>
+<text x="57" y="173" fill="#B8B2AA" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">MEASUREMENT LOCATION</text>
+<path d="M81 254 L253 213 L420 254" fill="none" stroke="#86FF9A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M81 254 H420" fill="none" stroke="#FFC857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<path d="M81 254 L253 295 L420 254" fill="none" stroke="#FFC857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<circle cx="81" cy="254" r="5" fill="#111114" stroke="#F4F0EB" stroke-width="2"/>
+<circle cx="253" cy="213" r="5" fill="#111114" stroke="#86FF9A" stroke-width="2"/>
+<circle cx="253" cy="254" r="5" fill="#111114" stroke="#FFC857" stroke-width="2"/>
+<circle cx="253" cy="295" r="5" fill="#111114" stroke="#FFC857" stroke-width="2"/>
+<circle cx="420" cy="254" r="5" fill="#111114" stroke="#F4F0EB" stroke-width="2"/>
+<text x="56" y="346" fill="#F4F0EB" font-size="26" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">2 → 6 determined roads</text>
+<text x="57" y="378" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">With one new consistent reading</text>
+<rect x="158" y="244" width="20" height="20" fill="#111114" stroke="#B8B2AA" rx="2"/>
+<path d="M163 254 h10 M168 249 v10" fill="none" stroke="#F4F0EB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="493" y="103" width="433" height="310" fill="#111114" stroke="#3B393C" rx="5"/>
+<text x="516" y="145" fill="#F4F0EB" font-size="32" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">Blackout</text>
+<text x="516" y="173" fill="#B8B2AA" font-size="17" font-weight="500" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">SENSOR OFFLINE</text>
+<path d="M540 254 L712 213 L879 254" fill="none" stroke="#86FF9A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M540 254 H879" fill="none" stroke="#FFC857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<path d="M540 254 L712 295 L879 254" fill="none" stroke="#FFC857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<circle cx="540" cy="254" r="5" fill="#111114" stroke="#F4F0EB" stroke-width="2"/>
+<circle cx="712" cy="213" r="5" fill="#111114" stroke="#86FF9A" stroke-width="2"/>
+<circle cx="712" cy="254" r="5" fill="#111114" stroke="#FFC857" stroke-width="2"/>
+<circle cx="712" cy="295" r="5" fill="#111114" stroke="#FFC857" stroke-width="2"/>
+<circle cx="879" cy="254" r="5" fill="#111114" stroke="#F4F0EB" stroke-width="2"/>
+<text x="515" y="346" fill="#F4F0EB" font-size="26" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">6 → 2 determined roads</text>
+<text x="516" y="378" fill="#B8B2AA" font-size="18" font-weight="400" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" text-anchor="start">After disabling the central sensor</text>
+<rect x="617" y="244" width="20" height="20" fill="#111114" stroke="#FF7A64" rx="2"/>
+<path d="M623 250 l8 8 m0 -8 l-8 8" fill="none" stroke="#FF7A64" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
