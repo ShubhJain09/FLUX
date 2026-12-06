@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help Center
+    url: https://flux-6983d.web.app/help
+    about: Find guides for Studio, the solver, accounts, and troubleshooting.
+  - name: Private support
+    url: https://flux-6983d.web.app/contact
+    about: Use email for account, workspace, or privacy requests.
+  - name: Report a security vulnerability privately
+    url: https://github.com/ShubhJain09/FLUX/blob/main/SECURITY.md
+    about: Follow the private reporting instructions before sharing security details.

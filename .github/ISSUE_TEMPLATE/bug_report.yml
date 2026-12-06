@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible problem in FLUX.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use a synthetic network and remove personal data, credentials, and private workspace details from attachments. Report vulnerabilities through the private channel in SECURITY.md.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the page or Studio mode, the scenario, and the actions that trigger the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: For solver issues, include a minimal synthetic network, the expected classification or value, and the result FLUX displayed.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include browser and OS versions, hosted or local, and the commit if local.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Additional evidence
+      description: Add sanitized console output or a screenshot if it helps reproduce the issue.

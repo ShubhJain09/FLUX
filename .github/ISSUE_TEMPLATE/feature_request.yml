@@ -1,0 +1,25 @@
+name: Feature request
+description: Propose an improvement to FLUX.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Keep account, workspace, security, and personal details in the private support channel.
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Describe the workflow, where you get stuck, and who would benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What outcome would help?
+      description: Explain what the improvement would let you do and how you would know it works.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround or additional context
