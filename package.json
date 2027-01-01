@@ -21,7 +21,7 @@
     "test:accounts": "firebase emulators:exec --only auth,firestore --project demo-flux \"playwright test --config playwright.accounts.config.ts\""
   },
   "dependencies": {
-    "@deck.gl/core": "9.4.2",
+    "@deck.gl/core": "9.4.3",
     "@deck.gl/extensions": "9.4.2",
     "@deck.gl/geo-layers": "9.4.2",
     "@deck.gl/layers": "9.4.2",
